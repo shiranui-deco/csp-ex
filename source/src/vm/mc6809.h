@@ -11,6 +11,8 @@
 #ifndef _MC6809_H_
 #define _MC6809_H_
 
+// Add GDB stub for MC6809 by shiranui.deco at 2026.11.26 
+
 //#if defined(USE_SHARED_DLL)
 //#if 0
 //#include "libcpu_newdev/libcpu_mc6809/mc6809.h"
@@ -122,9 +124,12 @@ const int cycles1[256] = {
 class VM;
 class EMU;
 class DEBUGGER;
+class MC6809GdbStub;
 class MC6809_BASE : public DEVICE
 {
 protected:
+    friend class MC6809GdbStub;
+	MC6809GdbStub* gdb_stub;
 	// context
 	DEVICE *d_mem;
 
@@ -534,6 +539,8 @@ protected:
 public:
 	MC6809_BASE(VM_TEMPLATE* parent_vm, EMU* parent_emu) : DEVICE(parent_vm, parent_emu) 
 	{
+        // コンストラクタ内:
+        gdb_stub = NULL;
 
 		total_icount = prev_total_icount = 0;
 		cycles_tmp_count = 0;
@@ -698,6 +705,8 @@ public:
 		d_debugger = device;
 	}
 	void event_frame();
+    
+    void enable_gdb_stub(uint16_t port = 1234);
 };
 
 class MC6809 : public MC6809_BASE

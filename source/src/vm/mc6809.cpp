@@ -15,11 +15,21 @@
 */
 
 // Fixed IRQ/FIRQ by Mr.Sasaji at 2011.06.17
+// Add GDB stub for MC6809 by shiranui.deco at 2026.11.26 
 
 #include "vm.h"
 #include "../emu.h"
 #include "mc6809.h"
 #include "mc6809_consts.h"
+#include "gdb_stub.h"
+
+void MC6809_BASE::enable_gdb_stub(uint16_t port)
+{
+	if (!gdb_stub) {
+		gdb_stub = new MC6809GdbStub(static_cast<MC6809*>(this), port);
+	}
+	gdb_stub->start();
+}
 
 #ifdef USE_DEBUGGER
 #include "debugger.h"
@@ -57,6 +67,9 @@ void MC6809::run_one_opecode()
 //#else
 //					osd->process_waiting_in_debugger();
 //#endif
+					if (gdb_stub && gdb_stub->is_enabled()) {
+						gdb_stub->poll_socket_nonblocking();
+					}
 				}
 //#ifdef _MSC_VER
 				emu->finish_waiting_in_debugger();
@@ -71,6 +84,16 @@ void MC6809::run_one_opecode()
 				now_debugging = false;
 			}
 		
+			if (gdb_stub && gdb_stub->is_enabled()) {
+				if (!gdb_stub->before_instruction(static_cast<uint16_t>(PC & 0xffff))) {
+					if (now_debugging) {
+						d_mem = d_mem_stored;
+					}
+					return;
+				}
+			}
+
+			const uint16_t exec_pc = static_cast<uint16_t>(PC & 0xffff);
 			d_debugger->add_cpu_trace(PC);
 			int first_icount = icount;
 			pPPC = pPC;
@@ -82,6 +105,10 @@ void MC6809::run_one_opecode()
 			op(ireg);
 			total_icount += first_icount - icount;
 		
+			if (gdb_stub && gdb_stub->is_enabled()) {
+				gdb_stub->after_instruction(exec_pc);
+			}
+
 			if(now_debugging) {
 				if(!d_debugger->now_going) {
 					d_debugger->now_suspended = true;
@@ -89,6 +116,13 @@ void MC6809::run_one_opecode()
 				d_mem = d_mem_stored;
 			}
 		} else {
+			if (gdb_stub && gdb_stub->is_enabled()) {
+				if (!gdb_stub->before_instruction(static_cast<uint16_t>(PC & 0xffff))) {
+					return;
+				}
+			}
+
+			const uint16_t exec_pc = static_cast<uint16_t>(PC & 0xffff);
 			d_debugger->add_cpu_trace(PC);
 			int first_icount = icount;
 			pPPC = pPC;
@@ -99,8 +133,18 @@ void MC6809::run_one_opecode()
 			extra_icount = 0;
 			op(ireg);
 			total_icount += first_icount - icount;
+
+			if (gdb_stub && gdb_stub->is_enabled()) {
+				gdb_stub->after_instruction(exec_pc);
+			}
 		}
 	} else {
+		if (gdb_stub && gdb_stub->is_enabled()) {
+			if (!gdb_stub->before_instruction(static_cast<uint16_t>(PC & 0xffff))) {
+				return;
+			}
+		}
+		const uint16_t exec_pc = static_cast<uint16_t>(PC & 0xffff);
 		pPPC = pPC;
 		uint8_t ireg = ROP(PCD);
 		PC++;
@@ -108,6 +152,9 @@ void MC6809::run_one_opecode()
 		icount -= extra_icount;
 		extra_icount = 0;
 		op(ireg);
+		if (gdb_stub && gdb_stub->is_enabled()) {
+			gdb_stub->after_instruction(exec_pc);
+		}
 	}
 }
 

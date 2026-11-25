@@ -5,6 +5,8 @@
  *   Feb 27, 2015 : Initial
  */
 
+// Add GDB stub for MC6809 by shiranui.deco at 2026.11.26
+
 #include "fm7.h"
 #include "../../emu.h"
 #include "../../config.h"
@@ -82,6 +84,7 @@ VM::VM(EMU* parent_emu): VM_TEMPLATE(parent_emu)
 
 	//dummycpu = new DEVICE(this, emu);
 	maincpu = new MC6809(this, emu);
+    maincpu->enable_gdb_stub(1234);
 	subcpu = new MC6809(this, emu);
 	g_substat_display = new AND(this, emu);
 	g_substat_mainhalt = new AND(this, emu);
