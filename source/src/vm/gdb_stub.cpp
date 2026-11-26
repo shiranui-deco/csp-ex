@@ -36,6 +36,8 @@
 #include <errno.h>
 #endif
 
+#include "fm7/fm7.h"
+
 namespace {
 
 #ifdef _WIN32
@@ -196,6 +198,9 @@ void MC6809GdbStub::close_client() {
 		client_sock_ = kInvalidSock;
 	}
 	recv_buf_.clear();
+	breakpoints_.clear();
+	autorun_done_ = false;
+	autorun_path_.clear();
 }
 
 void MC6809GdbStub::close_listen() {
@@ -224,8 +229,10 @@ bool MC6809GdbStub::accept_client_nonblocking() {
 	set_nodelay(client_sock_);
 	set_nonblocking(client_sock_);
 	recv_buf_.clear();
-	state_ = STATE_RUNNING;
-	pending_stop_reply_ = false;
+	breakpoints_.clear();
+	autorun_done_ = false;
+	state_ = STATE_STOPPED;
+	pending_stop_reply_ = true;
 	last_signal_ = 0x05;
 	return true;
 }
@@ -393,16 +400,79 @@ void MC6809GdbStub::process_stream() {
 	}
 }
 
+// 16進文字列を通常文字列へデコードするヘルパ
+static std::string hex_to_ascii(const std::string& hex) {
+	std::string out;
+	out.reserve(hex.size() / 2);
+	for (size_t i = 0; i + 1 < hex.size(); i += 2) {
+		char buf[3] = { hex[i], hex[i + 1], '\0' };
+		out.push_back(static_cast<char>(std::strtol(buf, nullptr, 16)));
+	}
+	return out;
+}
+
+static const char* kMc6809TargetXml =
+"<?xml version=\"1.0\"?>\n"
+"<!DOCTYPE target SYSTEM \"gdb-target.dtd\">\n"
+"<target version=\"1.0\">\n"
+"  <architecture>m6809</architecture>\n"
+"  <feature name=\"org.gnu.gdb.m6809.core\">\n"
+"    <reg name=\"cc\" bitsize=\"8\" type=\"uint8\" regnum=\"0\"/>\n"
+"    <reg name=\"a\"  bitsize=\"8\" type=\"uint8\" regnum=\"1\"/>\n"
+"    <reg name=\"b\"  bitsize=\"8\" type=\"uint8\" regnum=\"2\"/>\n"
+"    <reg name=\"dp\" bitsize=\"8\" type=\"uint8\" regnum=\"3\"/>\n"
+"    <reg name=\"x\"  bitsize=\"16\" type=\"uint16\" regnum=\"4\"/>\n"
+"    <reg name=\"y\"  bitsize=\"16\" type=\"uint16\" regnum=\"5\"/>\n"
+"    <reg name=\"u\"  bitsize=\"16\" type=\"uint16\" regnum=\"6\"/>\n"
+"    <reg name=\"s\"  bitsize=\"16\" type=\"uint16\" regnum=\"7\"/>\n"
+"    <reg name=\"pc\" bitsize=\"16\" type=\"code_ptr\" regnum=\"8\"/>\n"
+"  </feature>\n"
+"</target>\n";
+
 void MC6809GdbStub::handle_packet(const std::string& pkt) {
+#ifdef _WIN32
+	OutputDebugStringA(("[GDB RX] " + pkt + "\n").c_str());
+#endif
 	if (pkt == "?") {
 		pending_stop_reply_ = false;
 		send_stop_reply(last_signal_);
 		return;
 	}
 	if (pkt.compare(0, 10, "qSupported") == 0) {
+#if GDB_ARCH_M6809_NATIVE
+		send_packet("PacketSize=400;qXfer:features:read+");
+#else
 		send_packet("PacketSize=400");
+#endif
 		return;
 	}
+#if GDB_ARCH_M6809_NATIVE
+	if (pkt.compare(0, 31, "qXfer:features:read:target.xml:") == 0) {
+		size_t comma = pkt.find(',', 31);
+		uint32_t offset = 0;
+		uint32_t length = 0;
+		if (comma != std::string::npos &&
+			parse_hex_u32(pkt.data() + 31, comma - 31, offset) &&
+			parse_hex_u32(pkt.data() + comma + 1, pkt.size() - (comma + 1), length)) {
+			const size_t xml_len = std::strlen(kMc6809TargetXml);
+			if (offset >= xml_len) {
+				send_packet("l");
+			}
+			else {
+				size_t avail = xml_len - static_cast<size_t>(offset);
+				size_t chunk = (length < avail) ? static_cast<size_t>(length) : avail;
+				std::string resp;
+				resp.push_back((offset + chunk >= xml_len) ? 'l' : 'm');
+				resp.append(kMc6809TargetXml + offset, chunk);
+				send_packet(resp);
+			}
+		}
+		else {
+			send_packet("E01");
+		}
+		return;
+	}
+#endif
 	if (pkt == "g") {
 		send_packet(build_registers_hex());
 		return;
@@ -476,12 +546,50 @@ void MC6809GdbStub::handle_packet(const std::string& pkt) {
 		}
 		return;
 	}
-	if (pkt == "s") {
+	if (pkt == "vCont?") {
+		send_packet("vCont;c;C;s;S");
+		return;
+	}
+	if (pkt == "s" || pkt == "S" || pkt.compare(0, 7, "vCont;s") == 0 || pkt.compare(0, 7, "vCont;S") == 0) {
 		state_ = STATE_STEPPING;
 		pending_stop_reply_ = false;
 		return;
 	}
-	if (!pkt.empty() && pkt[0] == 'c') {
+	if (!pkt.empty() && (pkt[0] == 'c' || pkt[0] == 'C' || pkt.compare(0, 7, "vCont;c") == 0 || pkt.compare(0, 7, "vCont;C") == 0)) {
+		if (!autorun_done_) {
+			autorun_done_ = true;
+			if (!autorun_path_.empty()) {
+				FILE* fp = std::fopen(autorun_path_.c_str(), "r");
+				if (fp) {
+					char d77_path[512] = { 0 };
+					char basic_cmd[256] = { 0 };
+					if (std::fgets(d77_path, sizeof(d77_path), fp)) {
+						size_t len = std::strlen(d77_path);
+						while (len > 0 && (d77_path[len - 1] == '\n' || d77_path[len - 1] == '\r')) {
+							d77_path[--len] = '\0';
+						}
+					}
+					if (std::fgets(basic_cmd, sizeof(basic_cmd), fp)) {
+						size_t len = std::strlen(basic_cmd);
+						while (len > 0 && (basic_cmd[len - 1] == '\n' || basic_cmd[len - 1] == '\r')) {
+							basic_cmd[--len] = '\0';
+						}
+					}
+					std::fclose(fp);
+					VM* vm = static_cast<VM*>(cpu_->vm);
+					if (vm && d77_path[0] != '\0') {
+						std::string full_d77 = d77_path;
+						if (full_d77.find(':') == std::string::npos && full_d77.at(0) != '/' && full_d77.at(0) != '\\') {
+							size_t slash = autorun_path_.find_last_of("/\\");
+							if (slash != std::string::npos) {
+								full_d77 = autorun_path_.substr(0, slash + 1) + full_d77;
+							}
+						}
+						vm->gdb_mount_and_run(full_d77.c_str(), basic_cmd);
+					}
+				}
+			}
+		}
 		state_ = STATE_RUNNING;
 		pending_stop_reply_ = false;
 		return;
@@ -490,6 +598,32 @@ void MC6809GdbStub::handle_packet(const std::string& pkt) {
 		send_packet("OK");
 		close_client();
 		state_ = STATE_RUNNING;
+		return;
+	}
+
+	if (pkt.compare(0, 6, "qRcmd,") == 0) {
+		std::string cmd = hex_to_ascii(pkt.substr(6));
+		while (!cmd.empty() && (cmd.back() == '\r' || cmd.back() == '\n' || cmd.back() == ' ')) {
+			cmd.pop_back();
+		}
+		if (cmd.compare(0, 8, "autorun ") == 0) {
+			std::string p = cmd.substr(8);
+			while (!p.empty() && (p.front() == '\'' || p.front() == '"' || p.front() == ' ')) {
+				p.erase(0, 1);
+			}
+			while (!p.empty() && (p.back() == '\'' || p.back() == '"' || p.back() == ' ')) {
+				p.pop_back();
+			}
+			for (size_t i = 0; i < p.size(); ++i) {
+				if (p[i] == '\\') {
+					p[i] = '/';
+				}
+			}
+			autorun_path_ = p;
+			autorun_done_ = false;
+			send_packet("OK");
+		}
+
 		return;
 	}
 
@@ -522,6 +656,7 @@ std::string MC6809GdbStub::build_registers_hex() const {
 #else
 	const uint32_t reg_a  = static_cast<uint32_t>(cpu_->acc.b.h);
 	const uint32_t reg_b  = static_cast<uint32_t>(cpu_->acc.b.l);
+	const uint32_t reg_d  = static_cast<uint32_t>(cpu_->acc.w.l & 0xffff);
 	const uint32_t reg_dp = static_cast<uint32_t>(cpu_->dp.b.h);
 	const uint32_t reg_cc = static_cast<uint32_t>(cpu_->cc);
 	const uint32_t reg_x  = static_cast<uint32_t>(cpu_->x.w.l & 0xffff);
@@ -533,11 +668,12 @@ std::string MC6809GdbStub::build_registers_hex() const {
 	std::string bytes;
 	bytes.reserve(180);
 
-	append_be32(bytes, reg_a);
-	append_be32(bytes, reg_b);
-	append_be32(bytes, reg_dp);
-	append_be32(bytes, reg_cc);
-	for (int i = 0; i < 4; ++i) append_be32(bytes, 0);
+	append_be32(bytes, reg_a);   // d0 = A
+	append_be32(bytes, reg_b);   // d1 = B
+	append_be32(bytes, reg_dp);  // d2 = DP
+	append_be32(bytes, reg_cc);  // d3 = CC
+	append_be32(bytes, reg_d);   // d4 = D (16bit A:B)
+	for (int i = 0; i < 3; ++i) append_be32(bytes, 0); // d5..d7 = 0
 	append_be32(bytes, reg_x);
 	append_be32(bytes, reg_y);
 	append_be32(bytes, reg_u);
@@ -566,8 +702,23 @@ bool MC6809GdbStub::write_registers_hex(const std::string& hex) {
 	cpu_->pc.w.l  = static_cast<uint16_t>(read_be32_hex(hex, 68) & 0xffff);
 	return true;
 #else
-	(void)hex;
-	return false;
+	if (hex.size() < 14 * 2) return false;
+	auto read_u8 = [&](size_t idx) -> uint8_t {
+		return static_cast<uint8_t>((hex_val(hex[idx * 2]) << 4) | hex_val(hex[idx * 2 + 1]));
+};
+	auto read_u16 = [&](size_t idx) -> uint16_t {
+		return static_cast<uint16_t>((static_cast<uint16_t>(read_u8(idx)) << 8) | read_u8(idx + 1));
+	};
+	cpu_->cc = read_u8(0);
+	cpu_->acc.b.h = read_u8(1);
+	cpu_->acc.b.l = read_u8(2);
+	cpu_->dp.b.h = read_u8(3);
+	cpu_->x.w.l = read_u16(4);
+	cpu_->y.w.l = read_u16(6);
+	cpu_->u.w.l = read_u16(8);
+	cpu_->s.w.l = read_u16(10);
+	cpu_->pc.w.l = read_u16(12);
+	return true;
 #endif
 }
 
@@ -575,10 +726,24 @@ std::string MC6809GdbStub::read_memory_hex(uint32_t addr, size_t len) {
 	if (!cpu_ || len == 0) return std::string();
 	if (len > 4096) len = 4096;
 
-	std::string out;
-	out.reserve(len * 2);
 	DEVICE* mem = (cpu_->__USE_DEBUGGER && cpu_->d_mem_stored) ? cpu_->d_mem_stored : cpu_->d_mem;
 	if (!mem) return std::string();
+
+#if !GDB_ARCH_M6809_NATIVE
+	// m68k 偽装時: GDB がステップオーバー (F10) でスタックトップの戻り番地 (4バイト) を読む際、
+	// MC6809 の 2バイト戻り番地を 32ビットビッグエンディアン (0x0000XXXX) に拡張して返す
+	const uint32_t reg_s = static_cast<uint32_t>(cpu_->s.w.l & 0xffff);
+	if (len == 4 && (addr & 0xffff) == reg_s) {
+		uint8_t hi = static_cast<uint8_t>(mem->read_data8(reg_s) & 0xff);
+		uint8_t lo = static_cast<uint8_t>(mem->read_data8((reg_s + 1) & 0xffff) & 0xff);
+		char b[9];
+		std::snprintf(b, sizeof(b), "0000%02x%02x", static_cast<unsigned int>(hi), static_cast<unsigned int>(lo));
+		return std::string(b, 8);
+	}
+#endif
+
+	std::string out;
+	out.reserve(len * 2);
 	for (size_t i = 0; i < len; ++i) {
 		uint32_t a = (addr + static_cast<uint32_t>(i)) & 0xffff;
 		uint8_t val = static_cast<uint8_t>(mem->read_data8(a) & 0xff);

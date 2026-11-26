@@ -6,6 +6,7 @@
  */
 
 // Add GDB stub for MC6809 by shiranui.deco at 2026.11.26
+#include <string>
 
 #include "fm7.h"
 #include "../../emu.h"
@@ -1330,4 +1331,16 @@ bool VM::is_screen_changed()
 	display->reset_screen_update();
 #endif	
 	return f;
+}
+
+void VM::gdb_mount_and_run(const char *d77_path, const char *basic_cmd)
+{
+	if (d77_path && d77_path[0] != '\0') {
+		close_floppy_disk(0);
+		open_floppy_disk(0, char_to_tchar(d77_path), 0);
+	}
+	if (basic_cmd && basic_cmd[0] != '\0' && keyboard != NULL) {
+		std::string full_cmd = std::string(basic_cmd) + "\r";
+		keyboard->push_ascii_string(full_cmd.c_str());
+	}
 }

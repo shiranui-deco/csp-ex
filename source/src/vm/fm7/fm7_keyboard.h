@@ -8,6 +8,8 @@
  *
  */
 
+ // Add GDB stub for MC6809 by shiranui.deco at 2026.11.26 
+
 #ifndef _VM_FM7_KEYBOARD_H_
 #define _VM_FM7_KEYBOARD_H_
 
@@ -119,7 +121,8 @@ private:
 	bool repeat_mode;
 	int repeat_time_short;
 	int repeat_time_long;
-	
+	int autorun_delay_ticks;
+
  public:
 	KEYBOARD(VM_TEMPLATE* parent_vm, EMU *parent_emu);
 	~KEYBOARD();
@@ -166,6 +169,7 @@ private:
 		beep = p;
 	}
 #endif
+	void push_ascii_string(const char *str, int delay_ms = 800);
 };
 
 

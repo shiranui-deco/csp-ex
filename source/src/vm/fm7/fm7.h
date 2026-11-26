@@ -7,6 +7,8 @@
 	[ virtual machine ]
 */
 
+// Add GDB stub for MC6809 by shiranui.deco at 2026.11.26 
+
 #ifndef _FM7_H_
 #define _FM7_H_
 
@@ -640,6 +642,9 @@ public:
 #if defined(USE_MINIMUM_RENDERING)	
 	bool is_screen_changed(void);
 #endif	
+
+	void gdb_mount_and_run(const char *d77_path, const char *basic_cmd);
+
 	// ----------------------------------------
 	// for each device
 	// ----------------------------------------

@@ -6,6 +6,8 @@
  *  Feb 12, 2015 : Initial 
  */
 
+ // Add GDB stub for MC6809 by shiranui.deco at 2026.11.26 
+
 #include "../vm.h"
 #include "../../emu.h"
 #include "../../fifo.h"
@@ -565,7 +567,11 @@ void KEYBOARD::event_callback(int event_id, int err)
 			event_keyrepeat = -1;
 		}
 	} else if(event_id == ID_KEYBOARD_INT) {
-		if(!(key_fifo->empty())) {
+		if (autorun_delay_ticks > 0) {
+			autorun_delay_ticks--;
+			return;
+		}
+		if (!(key_fifo->empty())) {
 			keycode_7 = key_fifo->read();
 			this->write_signals(&int_line, 0xffffffff);
 		}
@@ -1203,6 +1209,9 @@ KEYBOARD::KEYBOARD(VM_TEMPLATE* parent_vm, EMU *parent_emu) : DEVICE(parent_vm, 
 	ins_led_status = false;
 	kana_led_status = false;
 	caps_led_status = false;
+
+	autorun_delay_ticks = 0;
+
 	set_device_name(_T("KEYBOARD SUBSYSTEM"));
 }
 
@@ -1335,6 +1344,17 @@ bool KEYBOARD::load_state(FILEIO *state_fio)
 	bool mb = decl_state(state_fio, true);
 	if(!mb) return false;
 	return true;
+}
+
+void KEYBOARD::push_ascii_string(const char *str, int delay_ms)
+{
+	if (!str || !key_fifo) return;
+	key_fifo->clear();
+	autorun_delay_ticks = delay_ms / 20;
+	while (*str) {
+		key_fifo->write(static_cast<uint8_t>(*str));
+		str++;
+	}
 }
 
    

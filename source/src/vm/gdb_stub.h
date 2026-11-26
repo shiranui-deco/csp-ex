@@ -17,7 +17,7 @@
 #include <string>
 
 #ifndef GDB_ARCH_M6809_NATIVE
-#define GDB_ARCH_M6809_NATIVE 0
+#define GDB_ARCH_M6809_NATIVE 1
 #endif
 
 class MC6809;
@@ -59,6 +59,9 @@ private:
 	bool pending_stop_reply_;
 	uint8_t last_signal_;
 	std::set<uint16_t> breakpoints_;
+
+	bool autorun_done_;
+	std::string autorun_path_;
 
 	void close_client();
 	void close_listen();
