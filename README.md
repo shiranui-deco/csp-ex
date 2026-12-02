@@ -1,6 +1,6 @@
 ﻿# csp-ex
 
-Extended repository based on the **Common Source Code Project (CSP)** by Toshiya Takeda.  
+Extended repository based on the **Common Source Code Project (CSP)** by TAKEDA, toshiya.  
 This project serves as an experimental environment for the implementation of the Phoenix eFM7PE emulator — currently being developed as part of the **Project FM Phoenix** — and aims to provide feedback based on the results achieved with eFM7PE.
 
 ## Overview
@@ -18,7 +18,7 @@ This project serves as an experimental environment for the implementation of the
 
 # csp-ex (日本語)
 
-武田俊也氏による **Common Source Code Project (CSP)** をベースとした拡張リポジトリです。  
+TAKEDA, toshiya氏による **Common Source Code Project (CSP)** をベースとした拡張リポジトリです。  
 **FM不死鳥計画**で実装中のPhoenix eFM7PEエミュレータの実装用実験環境と、eFM7PEでの成果をフィードバックすることを目的としています。
 
 ## 概要
