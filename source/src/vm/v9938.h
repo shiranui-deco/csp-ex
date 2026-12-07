@@ -15,7 +15,16 @@
 #include "../emu.h"
 #include "device.h"
 
-
+#ifdef USE_AVSV99X8NEO
+#define VDP_USE_EXANSION_MEMOY
+#endif
+#ifdef VDP_USE_EXANSION_MEMOY
+#define VDP_MEMODY_SIZE 0x30000
+#define MODEL_V9938 (0)
+#define MODEL_V9958 (1)
+#else
+#define VDP_MEMODY_SIZE 0x20000
+#endif
 
 //**************************************************************************
 //  DEVICE CONFIGURATION MACROS
@@ -82,6 +91,8 @@ protected:
 	v99x8_device(VM_TEMPLATE* parent_vm, EMU* parent_emu);
 
 public:
+	void set_model(int model) { m_model = model; }
+
 	//template<class _irq> void set_interrupt_callback(_irq irq) {
 	//	m_int_callback.set_callback(irq);
 	//}
@@ -102,6 +113,7 @@ public:
 	void register_w(UINT8 data);
 
 	//static void static_set_vram_size(device_t &device, UINT32 vram_size);
+	void set_vram_size(int size) { if (m_vram_size > VDP_MEMODY_SIZE) size = VDP_MEMODY_SIZE;  m_vram_size = size; }
 
 	/* RESET pin */
 	//void reset_line(int state) { if (state==ASSERT_LINE) device_reset(); }
@@ -285,7 +297,7 @@ protected:
 private:
 	// output signals
 	outputs_t outputs_irq;
-	uint8_t vram[0x20000];
+	uint8_t vram[VDP_MEMODY_SIZE];
 	scrntype_t screen[(512 + 32)*246*2]; // (LONG_WIDTH) * (m_vblank_start*2)
 	/* for m_vram_space of MAME/MESS */
 	inline int read_byte(int address){if (address<m_vram_size) return vram[address];else return 0xff;}

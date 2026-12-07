@@ -69,6 +69,26 @@ void DLL_PREFIX load_config(const _TCHAR* config_path);
 void DLL_PREFIX save_config(const _TCHAR* config_path);
 bool DLL_PREFIX process_config_state(void *f, bool loading);
 
+enum
+{
+	CONFIG_VDP_CHIP_NONE = 0,
+	CONFIG_VDP_CHIP_V9938_ASV9938,
+	CONFIG_VDP_CHIP_V9938_ASV99X8,
+	CONFIG_VDP_CHIP_V9958,
+	CONFIG_VDP_CHIP_V9968,
+
+	CONFIG_VDP_DISP_DUAL = 0,
+	CONFIG_VDP_DISP_FM7,
+	CONFIG_VDP_DISP_VDP,
+	CONFIG_VDP_DISP_COMP_FM7,
+	CONFIG_VDP_DISP_COMP_VDP,
+
+	CONFIG_VDP_POS_RIGHT = 0,
+	CONFIG_VDP_POS_LEFT,
+	CONFIG_VDP_POS_TOP,
+	CONFIG_VDP_POS_BOTTOM,
+};
+
 typedef struct {
 	// control
 	#if defined(USE_SHARED_DLL) || defined(USE_BOOT_MODE)
@@ -229,6 +249,13 @@ typedef struct {
 	bool print_statistics;
 	bool special_debug_fdc;
 	
+	// ASV99x8 NEO (Extended VDP Card)
+#if defined(USE_SHARED_DLL) || defined(USE_AVSV99X8NEO)
+	int asv99x8neo_chip_type;   // 0: None, 1: V9938(ASV9938), 2: V9938(ASV99x8NEO), 3: V9958(ASV99x8NEO), 4: V9968+Geo3D(ASV99x8NEO)
+	int asv99x8neo_disp_mode;   // 0: デュアル, 1: FM-7のみ, 2: VDPのみ, 3: 画面合成(FM), 4: 画面合成(VDP),
+	int asv99x8neo_sub_pos;     // 0: 右, 1: 左, 2: 上, 3: 下
+#endif
+
 	// win32
 	#if defined(USE_SHARED_DLL) || defined(_WIN32)
 		bool use_telnet;

@@ -35,7 +35,7 @@ void DISPLAY::draw_screen2()
 	bool scan_line = config.scan_line;
 	bool ff = force_update;
 
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	{
 		wx_begin = window_xbegin;
 		wx_end   = window_xend;
@@ -160,7 +160,7 @@ void DISPLAY::draw_screen2()
 #endif
 				if(p == NULL) continue;
 				yoff = (y + yy) * 80;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 				if(window_opened && (wy_low <= (y + yy)) && (wy_high > (y + yy))) {
 					for(x = 0; x < 80; x++) {
 						if((x >= wx_begin) && (x < wx_end)) {
@@ -346,7 +346,7 @@ void DISPLAY::draw_screen2()
 #endif
 				if(p == NULL) continue;
 				yoff = (y + yy) * 40;
-#  if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#  if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 				if(window_opened && (wy_low <= (y + yy)) && (wy_high > (y + yy))) {
 					for(x = 0; x < 40; x++) {
 						if((x >= wx_begin) && (x < wx_end)) {
@@ -384,7 +384,7 @@ void DISPLAY::draw_screen2()
 		if(ff) force_update = false;
 		return;
 	}
-#  if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#  if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	else if(display_mode == DISPLAY_MODE_8_400L) {
 		int ii;
 		yoff = 0;
@@ -398,7 +398,7 @@ void DISPLAY::draw_screen2()
 				if(p == NULL) continue;
 				pp = p;
 				yoff = (y + yy) * 80;
-#    if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#    if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 				if(window_opened && (wy_low <= (y + yy)) && (wy_high  > (y + yy))) {
 					for(x = 0; x < 80; x++) {
 						if((x >= wx_begin) && (x < wx_end)) {
@@ -488,14 +488,14 @@ void DISPLAY::GETVRAM_8_200L(int yoff, scrntype_t *p,
 {
 	uint8_t b, r, g;
 	uint32_t yoff_d;
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	int dpage = vram_display_block;
 #endif
 	if(p == NULL) return;
 	yoff_d = 0;
 	yoff_d = (yoff + yoff_d) & 0x3fff;
 
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(window_inv) {
 		if(dpage == 0) {
 			dpage = 1;
@@ -661,7 +661,7 @@ void DISPLAY::GETVRAM_8_200L_GREEN(int yoff, scrntype_t *p,
 {
 	uint8_t b, r, g;
 	uint32_t yoff_d;
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	int dpage = vram_display_block;
 #endif
 	if(p == NULL) return;
@@ -736,14 +736,14 @@ void DISPLAY::GETVRAM_4096(int yoff, scrntype_t *p, scrntype_t *px,
 	scrntype_t pixel;
 	uint32_t yoff_d1;
 	uint32_t yoff_d2;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	int dpage = vram_display_block;
 # endif
 	if(p == NULL) return;
 	
 	yoff_d1 = yoff;
 	yoff_d2 = yoff;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(window_inv) {
 		if(dpage == 0) {
 			dpage = 1;
@@ -869,19 +869,19 @@ __DECL_VECTORIZED_LOOP
 }
 #endif
 
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 void DISPLAY::GETVRAM_8_400L(int yoff, scrntype_t *p,
 							 bool window_inv)
 {
 	uint8_t b, r, g;
 	uint32_t dot;
 	uint32_t yoff_d;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	int dpage = vram_display_block;
 # endif
 	if(p == NULL) return;
 	yoff_d = yoff;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(window_inv) {
 		if(dpage == 0) {
 			dpage = 1;

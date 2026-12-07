@@ -59,8 +59,10 @@ enum
 	V9938_MODE_UNKNOWN
 };
 
+#ifndef VDP_USE_EXANSION_MEMOY
 #define MODEL_V9938 (0)
 #define MODEL_V9958 (1)
+#endif
 
 #define EXPMEM_OFFSET 0x20000
 
@@ -3158,13 +3160,38 @@ void v99x8_device::draw_screen()
 		m_scanline_max = tmp_scanline_max;
 	}
 	
+#ifndef USE_AVSV99X8NEO
 	scrntype_t *dst;
 	int y;
-	for(y=0; y<SCREEN_HEIGHT; y++) {
-		if((dst = emu->get_screen_buffer(y)) != NULL) {
-			my_memcpy(dst, screen+(y+18)*LONG_WIDTH+2, SCREEN_WIDTH*sizeof(scrntype_t));
+	for (y = 0; y < SCREEN_HEIGHT; y++) {
+		if ((dst = emu->get_screen_buffer(y)) != NULL) {
+			my_memcpy(dst, screen + (y + 18)*LONG_WIDTH + 2, SCREEN_WIDTH * sizeof(scrntype_t));
 		}
 	}
+#else
+	scrntype_t *dst;
+	bool draw_scanline = false;
+	// R#9 bit3 (0x08) がインターレースフラグ
+	bool is_interlace = ((m_cont_reg[9] & 0x08) != 0);
+	if (config.scan_line && !(is_interlace && config.scan_line_auto)) {
+		draw_scanline = true;
+	}
+
+	for (int y = 0; y < SUB_SCREEN_HEIGHT; y++) {
+		if ((dst = emu->get_sub_screen_buffer(y)) != NULL) {
+			scrntype_t *src = screen + (y + 32) * LONG_WIDTH + 16;
+			if (draw_scanline && (y & 1)) {
+				// FM-7 (vram.cpp) と同じ Fancy scanline（輝度を 1/8 に落とす）
+				for (int x = 0; x < SUB_SCREEN_WIDTH; x++) {
+					dst[x] = (src[x] >> 3) & RGB_COLOR(31, 31, 31);
+				}
+			}
+			else {
+				my_memcpy(dst, src, SUB_SCREEN_WIDTH * sizeof(scrntype_t));
+			}
+		}
+	}
+#endif
 }
 
 void v99x8_device::initialize()

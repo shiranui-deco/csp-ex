@@ -373,6 +373,15 @@ private:
 	int add_video_frames();
 	
 	bitmap_t vm_screen_buffer;
+#ifdef USE_AVSV99X8NEO
+	bitmap_t vm_sub_screen_buffer; // 増設サブシステムカードNEO(ASV99x8NEO)
+	bitmap_t composed_screen_buffer; // 増設サブシステムカードNEO(ASV99x8NEO): モード合成・並列用バッファ
+	bitmap_t sub_filtered_screen_buffer; // 追加
+	bitmap_t sub_rotated_screen_buffer;  // 追加
+	bitmap_t sub_stretched_screen_buffer; // 整数倍拡大用
+	bitmap_t sub_shrinked_screen_buffer; // HALFTONE縮小・作業用
+	bitmap_t comp_fm_work_buffer;         // 4:3合成時のFM-7リサイズ用
+#endif
 #ifdef USE_SCREEN_FILTER
 	bitmap_t filtered_screen_buffer;
 	bitmap_t tmp_filtered_screen_buffer;
@@ -384,12 +393,15 @@ private:
 	bitmap_t shrinked_screen_buffer;
 	bitmap_t reversed_screen_buffer;
 	bitmap_t video_screen_buffer;
-	
+	bitmap_t video_sub_screen_buffer;
+
 	bitmap_t* draw_screen_buffer;
-	
+	bitmap_t* draw_sub_screen_buffer;
+
 	int host_window_width, host_window_height;
 	bool host_window_mode;
 	int vm_screen_width, vm_screen_height;
+	int vm_sub_screen_width, vm_sub_screen_height;
 	int vm_window_width, vm_window_height;
 	int vm_window_width_aspect, vm_window_height_aspect;
 	int draw_screen_width, draw_screen_height;
@@ -430,6 +442,14 @@ private:
 	bool first_invalidate;
 	bool self_invalidate;
 	
+#ifdef USE_AVSV99X8NEO
+	_TCHAR video_sub_file_path[_MAX_PATH];
+	PAVISTREAM pAVISubStream, pAVISubCompressed;
+	PAVIFILE pAVISubFile;
+	HANDLE hVideoSubThread;
+	rec_video_thread_param_t rec_video_sub_thread_param;
+#endif
+
 	// sound
 	void initialize_sound(int rate, int samples);
 	void release_sound();
@@ -616,7 +636,12 @@ public:
 	{
 		return vm_window_height_aspect;
 	}
+	int get_vm_screen_height() { return vm_screen_height; }
+
 	scrntype_t* get_vm_screen_buffer(int y);
+#ifdef USE_AVSV99X8NEO
+	scrntype_t* get_vm_sub_screen_buffer(int y);	// 増設サブシステムカードNEO(ASV99x8NEO)
+#endif
 	int draw_screen();
 #ifdef ONE_BOARD_MICRO_COMPUTER
 	void reload_bitmap()
@@ -734,10 +759,21 @@ public:
 	bool recv_from_midi(uint8_t *data);
 #endif
 	
+#ifdef USE_AVSV99X8NEO
+	void update_sub_vdp_window_position(const RECT* parent_rect = NULL);
+	void update_sub_vdp_window_size();
+	void update_sub_vdp_window();
+	void compose_fullscreen_dual_screen(int target_w, int target_h, bool is_aspect_4_3);
+	void compose_screen_buffer(int target_w, int target_h, bool is_aspect_4_3, int disp_mode);
+#endif
+
 	// win32 dependent
 	void invalidate_screen();
 	void update_screen(HDC hdc);
 	HWND main_window_handle;
+#ifdef USE_AVSV99X8NEO
+	HWND sub_window_handle;          // ★追加: VDP用独立サブウィンドウ
+#endif
 	HINSTANCE instance_handle;
 	bool vista_or_later;
 };

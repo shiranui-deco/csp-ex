@@ -25,7 +25,7 @@ DISPLAY::DISPLAY(VM_TEMPLATE* parent_vm, EMU* parent_emu) : DEVICE(parent_vm, pa
 	ins_led = NULL;
 	kana_led = NULL;
 	caps_led = NULL;
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	kanjiclass1 = NULL;
 	kanjiclass2 = NULL;
 #elif defined(_FM77_VARIANTS)
@@ -47,7 +47,7 @@ DISPLAY::DISPLAY(VM_TEMPLATE* parent_vm, EMU* parent_emu) : DEVICE(parent_vm, pa
 			bit_trans_table_1[i][j] = ((n & 0x80) != 0) ? 0x40 : 0;
 			bit_trans_table_2[i][j] = ((n & 0x80) != 0) ? 0x20 : 0;
 			bit_trans_table_3[i][j] = ((n & 0x80) != 0) ? 0x10 : 0;
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			bit_trans_table_4[i][j] = ((n & 0x80) != 0) ? 0x08 : 0;
 			bit_trans_table_5[i][j] = ((n & 0x80) != 0) ? 0x04 : 0;
 #endif			
@@ -155,12 +155,12 @@ void DISPLAY::reset_some_devices()
 	nmi_enable = true;
 	use_alu = false;
 
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	vram_bank = 0;
 	vram_display_block = 0;
 	vram_active_block = 0;
 	
-#  if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#  if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	window_low = 0;
 	window_high = 0;
 	window_xbegin = 0;
@@ -170,7 +170,7 @@ void DISPLAY::reset_some_devices()
 # endif
 	
 	alu->reset();
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	call_write_signal(alu, SIG_ALU_X_WIDTH, (mode320 || mode256k) ? 40 : 80, 0xffff);
 	call_write_signal(alu, SIG_ALU_Y_HEIGHT, (display_mode == DISPLAY_MODE_8_400L) ? 400: 200, 0xffff);
 	call_write_signal(alu, SIG_ALU_400LINE, (display_mode == DISPLAY_MODE_8_400L) ? 0xffffffff : 0, 0xffffffff);
@@ -231,7 +231,7 @@ void DISPLAY::reset()
 	}
    	subrom_bank = 0;
 	cgrom_bank = 0;
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	monitor_ram = false;
 	ram_protect = true;
 	
@@ -341,7 +341,7 @@ void DISPLAY::reset_subcpu(bool _check_firq)
 }
 void DISPLAY::setup_display_mode(void)
 {
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(display_mode == DISPLAY_MODE_8_400L) {
 		page_offset = 0x0000;
 		pagemod_mask = 0x18000;
@@ -371,7 +371,7 @@ void DISPLAY::setup_display_mode(void)
 		pagemod_mask = 0xc000;
 		page_mask = 0x3fff;
 	}		
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(vram_active_block != 0) page_offset += 0x18000;
 # endif		
 #elif defined(_FM77AV_VARIANTS)
@@ -848,7 +848,7 @@ void DISPLAY::set_miscreg(uint8_t val)
 // Main: FD13
 void DISPLAY::set_monitor_bank(uint8_t var)
 {
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if((var & 0x04) != 0){
 		monitor_ram = true;
 	} else {
@@ -984,7 +984,7 @@ void DISPLAY::copy_vram_per_line(int begin, int end)
 	if(display_mode == DISPLAY_MODE_4096) {
 		src_offset = dline * 40 + begin * 8;
 		sectors = sectors * 8;
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		pages = 2;
 #endif
 		addr_d1 = (src_offset + yoff_d1) & 0x1fff;
@@ -1030,12 +1030,12 @@ void DISPLAY::copy_vram_per_line(int begin, int end)
 		vram_draw_table[dline] = true;
 		for(int ii = begin; ii <= end; ii++) vram_wrote_table[(dline * 5) + ii] = false;
 	}
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_FM77AV40)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || defined(_FM77AV40)
 	else if(display_mode == DISPLAY_MODE_256k) {
 		src_offset = dline * 40 + begin * 8;
 		sectors = sectors * 8;
 		
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		pages = 4;
 #elif defined(_FM77AV40)
 		pages = 3;
@@ -1079,7 +1079,7 @@ void DISPLAY::copy_vram_per_line(int begin, int end)
 	else if(display_mode == DISPLAY_MODE_8_400L) {
 		src_offset = dline * 80 + begin * 16;
 		sectors = sectors * 16;
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		pages = 2;
 #endif
 		if(display_page_bak == 1) { // Is this dirty?
@@ -1116,7 +1116,7 @@ void DISPLAY::copy_vram_per_line(int begin, int end)
 	else { // 200line
 		src_offset = dline * 80 + begin * 16;
 		sectors = sectors * 16;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		pages = 4;
 #elif defined(_FM77AV40)
 		pages = 3;
@@ -1226,7 +1226,7 @@ void DISPLAY::copy_vram_all()
 	uint32_t src_offset_1, src_offset_2;
 	uint32_t poff = 0;
 	if(display_mode == DISPLAY_MODE_4096) {
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		int pages = 2;
 #else
 		int pages = 1;
@@ -1247,7 +1247,7 @@ void DISPLAY::copy_vram_all()
 			poff += 0x18000;
 		}
 	}
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	else if(display_mode == DISPLAY_MODE_256k) {
 		uint32_t bytes_d1 = 0x2000 - (yoff_d1 & 0x1fff);
 		uint32_t bytes_d2 = 0x2000 - (yoff_d2 & 0x1fff);
@@ -1272,7 +1272,7 @@ void DISPLAY::copy_vram_all()
 	} else if(display_mode == DISPLAY_MODE_8_400L) {
 		int pages = 1;
 		uint32_t yoff_d, bytes_d;
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		pages = 2;
 #endif
 		if(display_page_bak == 1) { // Is this dirty?
@@ -1298,7 +1298,7 @@ void DISPLAY::copy_vram_all()
 	}
 #endif	
     else { // 200line
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		int pages = 4;
 #elif defined(_FM77AV40)
 		int pages = 3;
@@ -1819,7 +1819,7 @@ uint32_t DISPLAY::read_signal(int id)
 			break;
 		case SIG_FM7_SUB_BANK: // Main: FD13
 			retval = subrom_bank & 0x03;
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			if(monitor_ram) retval |= 0x04;
 #endif
 			break;
@@ -1830,7 +1830,7 @@ uint32_t DISPLAY::read_signal(int id)
 			break;
 #endif
 		case SIG_DISPLAY_Y_HEIGHT:
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_FM77L4)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || defined(_FM77L4)
 			retval = ((display_mode == DISPLAY_MODE_8_400L) || (display_mode == DISPLAY_MODE_1_400L)) ? 400 : 200;
 #else
 		  	retval = 200;
@@ -1838,7 +1838,7 @@ uint32_t DISPLAY::read_signal(int id)
 			break;
 		case SIG_DISPLAY_EXTRA_MODE: // FD04 bit 4, 3
 			retval = 0;
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			retval |= (kanjisub) ? 0x00 : 0x20;
 			retval |= (mode256k) ? 0x10 : 0x00;
 			retval |= (mode400line) ? 0x00 : 0x08;
@@ -1856,7 +1856,7 @@ uint32_t DISPLAY::read_signal(int id)
 #endif
 			break;
 		case SIG_DISPLAY_X_WIDTH:
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			retval = (mode320 || mode256k) ? 320 : 640;
 #elif defined(_FM77AV_VARIANTS)
 			retval = (mode320) ? 320 : 640;
@@ -1906,7 +1906,7 @@ void DISPLAY::write_signal(int id, uint32_t data, uint32_t mask)
 			break;
 #endif			
 		case SIG_DISPLAY_EXTRA_MODE: // FD04 bit 4, 3
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			//printf("Wrote $FD04: %02x\n", data);
 			{
 				int oldmode = display_mode;
@@ -2033,7 +2033,7 @@ void DISPLAY::write_signal(int id, uint32_t data, uint32_t mask)
 			break;
 #if defined(_FM77AV_VARIANTS)
 		case SIG_DISPLAY_MODE320: // FD12 bit 6
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			{
 				//printf("Wrote $FD12: %02x\n", data);
 				int oldmode = display_mode;
@@ -2158,7 +2158,7 @@ uint32_t DISPLAY::read_mmio(uint32_t addr)
 	
 #if !defined(_FM77AV_VARIANTS)
 	raddr = (addr - 0xd400) & 0x000f;
-#elif !defined(_FM77AV40SX) && !defined(_FM77AV40EX)
+#elif !defined(_FM77AV40SX) && !defined(_FM77AV40EX) && !defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 	raddr = (addr - 0xd400) & 0x003f;
 #else // FM77AV40EX || FM77AV40SX
 	raddr = (addr - 0xd400) & 0x00ff;
@@ -2179,7 +2179,7 @@ uint32_t DISPLAY::read_mmio(uint32_t addr)
 		case 0x04:
 			attention_irq();
 			break;
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
      defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX) || defined(_FM77_VARIANTS) // _FM77L4
 		case 0x06:
 			if(!kanjisub) return 0xff;
@@ -2253,7 +2253,7 @@ uint32_t DISPLAY::read_mmio(uint32_t addr)
 		case 0x1b:
 			retval = call_read_data8(alu, ALU_BANK_DISABLE);
 			break;
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		case 0x2f: // VRAM BANK
 			retval = 0xfc | (vram_bank & 0x03);
 			break;
@@ -2300,7 +2300,7 @@ uint32_t DISPLAY::read_vram_data8(uint32_t addr)
 		}
 	}
 #endif
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(display_mode == DISPLAY_MODE_8_400L) {
 		color = vram_bank & 0x03;
 		if(color > 2) color = 0;
@@ -2321,12 +2321,12 @@ uint32_t DISPLAY::read_vram_data8(uint32_t addr)
 #else
 	offset = offset_point;
 #endif
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(vram_active_block != 0) {
 		if(display_mode != DISPLAY_MODE_256k) offset = 0; // Don't scroll at BLOCK 1.
 	}
 # endif
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		if(display_mode == DISPLAY_MODE_8_400L) {
 			uint32_t pagemod;
 			uint32_t page_offset_alt = 0;
@@ -2335,7 +2335,7 @@ uint32_t DISPLAY::read_vram_data8(uint32_t addr)
 			if(color > 2) color = 0;
 			offset <<= 1;
 			pagemod = 0x8000 * color;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			if(vram_active_block != 0) page_offset = 0x18000;
 # endif		
 			vramaddr = (((addr + offset) & 0x7fff) | pagemod) + page_offset_alt;
@@ -2406,11 +2406,11 @@ void DISPLAY::write_vram_data8(uint32_t addr, uint8_t data)
 #else
 	offset = offset_point;
 #endif
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(vram_active_block != 0) offset = 0; // Don't scroll at BLOCK 1.
 # endif
 
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		if(display_mode == DISPLAY_MODE_8_400L) {
 			uint32_t pagemod;
 			uint32_t page_offset_alt = 0;
@@ -2422,7 +2422,7 @@ void DISPLAY::write_vram_data8(uint32_t addr, uint8_t data)
 			if(color > 2) color = 0;
 			offset <<= 1;
 			pagemod = 0x8000 * color;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			if(vram_active_block != 0) page_offset_alt = 0x18000;
 # endif		
 			vramaddr = (((addr + offset) & 0x7fff) | pagemod) + page_offset_alt;
@@ -2598,7 +2598,7 @@ void DISPLAY::init_read_table(void)
 uint32_t DISPLAY::read_console_ram(uint32_t addr)
 {
 	uint32_t raddr = addr & 0xfff;
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(monitor_ram) {
 		if(console_ram_bank >= 1) {
 			return submem_console_av40[((console_ram_bank - 1) << 12) + raddr];
@@ -2634,7 +2634,7 @@ uint32_t DISPLAY::read_hidden_ram(uint32_t addr)
 uint32_t DISPLAY::read_cgrom(uint32_t addr)
 {
 #if defined(_FM77AV_VARIANTS)
-# if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX)
+# if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 	if(monitor_ram) {
 		return submem_cgram[cgram_bank * 0x0800 + (addr - 0xd800)]; //FIXME
 	}
@@ -2647,7 +2647,7 @@ uint32_t DISPLAY::read_cgrom(uint32_t addr)
 
 uint32_t DISPLAY::read_subsys_monitor(uint32_t addr)
 {
-#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX)
+#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 	if(monitor_ram) {
 		return subsys_ram[addr - 0xe000];
 	}
@@ -2706,12 +2706,12 @@ uint32_t DISPLAY::read_data8(uint32_t addr)
 	// ACCESS VIA ALU.
 	else if((addr >= DISPLAY_VRAM_DIRECT_ACCESS) && (addr < (DISPLAY_VRAM_DIRECT_ACCESS + 0x18000))) {
 		addr = addr - DISPLAY_VRAM_DIRECT_ACCESS;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		if(vram_active_block != 0) {
 			offset = 0;
 		}
 # endif		
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)		
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)		
 		if(display_mode == DISPLAY_MODE_8_400L) {
 			uint32_t page_offset_alt = 0;
 			uint32_t color;
@@ -2724,7 +2724,7 @@ uint32_t DISPLAY::read_data8(uint32_t addr)
 			} else {
 				offset = offset_point << 1;
 			}
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			if(vram_active_block != 0) {
 				page_offset_alt = 0x18000;
 				offset = 0;
@@ -2752,7 +2752,7 @@ void DISPLAY::write_mmio(uint32_t addr, uint8_t data)
 	
 #if !defined(_FM77AV_VARIANTS)
 	addr = (addr - 0xd400) & 0x000f;
-#elif !defined(_FM77AV40SX) && !defined(_FM77AV40EX)
+#elif !defined(_FM77AV40SX) && !defined(_FM77AV40EX) && !defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 	addr = (addr - 0xd400) & 0x003f;
 #else // FM77AV40EX || FM77AV40SX
 	addr = (addr - 0xd400) & 0x00ff;
@@ -2768,7 +2768,7 @@ void DISPLAY::write_mmio(uint32_t addr, uint8_t data)
 #  endif
 			break;
 #endif
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
      defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX) || defined(_FM77_VARIANTS) // _FM77L4
 		// KANJI
 		case 0x06:
@@ -2949,7 +2949,7 @@ void DISPLAY::write_mmio(uint32_t addr, uint8_t data)
 		case 0x23:
 			alu_write_linepattern_lo(data);
 			break;
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		case 0x2e: //
 			console_ram_bank = (data & 0x18) >> 3;
 			if(console_ram_bank > 2) console_ram_bank = 0;
@@ -2970,7 +2970,7 @@ void DISPLAY::write_mmio(uint32_t addr, uint8_t data)
 		case 0x31:
 			call_write_data8(keyboard, 0x31, data);
 			break;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		case 0x33: //
 			active_block_old = vram_active_block;
 			vram_active_block = data & 0x01;
@@ -3100,7 +3100,7 @@ void DISPLAY::init_write_table(void)
 		write_dma_func_table[_at >> 7] = &DISPLAY::write_mmio;
 	}
 #endif
-#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX)
+#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 	for(_at = 0xd800; _at < 0xe000; _at += 0x80) {
 		write_cpu_func_table[_at >> 7] = &DISPLAY::write_subsys_cgram;
 		write_dma_func_table[_at >> 7] = &DISPLAY::write_subsys_cgram;
@@ -3120,7 +3120,7 @@ void DISPLAY::init_write_table(void)
 void DISPLAY::write_console_ram(uint32_t addr, uint8_t data)
 {
 	uint32_t raddr = addr & 0xfff;
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(monitor_ram) {
 		if(console_ram_bank >= 1) {
 			submem_console_av40[((console_ram_bank - 1) << 12) + raddr] = data;
@@ -3146,7 +3146,7 @@ void DISPLAY::write_shared_ram(uint32_t addr, uint8_t data)
 	return;
 }
 
-#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX)
+#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 void DISPLAY::write_subsys_cgram(uint32_t addr, uint8_t data)
 {
 	uint32_t raddr = addr - 0xd800;
@@ -3180,7 +3180,7 @@ void DISPLAY::write_cpu_vram_data8(uint32_t addr, uint8_t data)
 		return;
 	}
 #endif	
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(display_mode == DISPLAY_MODE_8_400L) {
 		color = vram_bank & 0x03;
 		if(color > 2) color = 0;
@@ -3227,7 +3227,7 @@ void DISPLAY::write_cpu_vram_data8(uint32_t addr, uint8_t data)
 void DISPLAY::write_dma_vram_data8(uint32_t addr, uint8_t data)
 {
 	uint32_t color = (addr & 0xc000) >> 14;
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(display_mode == DISPLAY_MODE_8_400L) {
 		color = vram_bank & 0x03;
 		if(color > 2) color = 0;
@@ -3289,7 +3289,7 @@ void DISPLAY::write_data8(uint32_t addr, uint32_t data)
 	// ACCESS VIA ALU.
 	else if((addr >= DISPLAY_VRAM_DIRECT_ACCESS) && (addr < (DISPLAY_VRAM_DIRECT_ACCESS + 0x18000))) {
 		addr = addr - DISPLAY_VRAM_DIRECT_ACCESS; 
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		if(display_mode == DISPLAY_MODE_8_400L) {
 			uint32_t vramaddr;
 			uint32_t naddr;
@@ -3302,7 +3302,7 @@ void DISPLAY::write_data8(uint32_t addr, uint32_t data)
 			} else {
 				offset = offset_point << 1;
 			}
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			if(vram_active_block != 0) {
 				page_offset_alt = 0x18000;
 				offset = 0;
@@ -3393,7 +3393,7 @@ void DISPLAY::initialize()
 	diag_load_subrom_cg = false;
    	if(read_bios(_T(ROM_FM7_SUBSYSTEM_CG), subsys_cg, 0x2000) >= 0x2000) diag_load_subrom_cg = true;
 	this->out_debug_log(_T("SUBSYSTEM CG ROM READING : %s"), diag_load_subrom_cg ? "OK" : "NG");
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
     defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
 	memset(subsys_ram, 0x00, sizeof(subsys_ram));
 	memset(submem_cgram, 0x00, sizeof(submem_cgram));
@@ -3487,7 +3487,7 @@ void DISPLAY::initialize()
 	emu->set_vm_screen_size(640, 400, WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_WIDTH_ASPECT, WINDOW_HEIGHT_ASPECT);
 #endif
 	emu->set_vm_screen_lines(200);
-#if defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	mode400line = false;
 	mode256k = false;
 #elif defined(_FM77L4)
@@ -3601,12 +3601,12 @@ bool DISPLAY::decl_state(FILEIO *state_fio, bool loading)
 		state_fio->StateArray(subsys_b, sizeof(subsys_b), 1);
 		state_fio->StateArray(subsys_cg, sizeof(subsys_cg), 1);
 		state_fio->StateArray(submem_hidden, sizeof(submem_hidden), 1);
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		state_fio->StateValue(mode400line);
 		state_fio->StateValue(mode256k);
 		
 		state_fio->StateValue(monitor_ram);
-#  if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#  if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		state_fio->StateValue(window_low);
 		state_fio->StateValue(window_high);
 		state_fio->StateValue(window_xbegin);

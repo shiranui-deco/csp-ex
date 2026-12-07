@@ -15,7 +15,7 @@ int FM7_MAINMEM::check_page2(uint32_t addr, uint32_t *realaddr, bool write_state
 #if defined(_FM77AV_VARIANTS)
 	uint32_t mmr_bank = (addr >> 12) & 0x3f;
 	uint32_t raddr = addr & 0x00fff;
-#  if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#  if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if((mmr_bank == 0x2e) && (!write_state)) {
 		int banknum = check_extrom(raddr, realaddr);
 		if(banknum >= 0) {
@@ -91,7 +91,7 @@ uint8_t FM7_MAINMEM::read_page2(uint32_t addr, bool dmamode)
 	case FM7_MAINMEM_AV_PAGE2:
 		return fm7_mainmem_mmrbank_2[raddr & 0xffff];
 		break;
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	case FM7_MAINMEM_77AV40_EXTRAROM:
 		return fm7_mainmem_extrarom[raddr & 0xffff];
 		break;

@@ -8,6 +8,7 @@
  *
  */
 
+#include "fm7_asv99x8neo.h"
 #include "fm7.h"
 #include "fm7_mainio.h"
 
@@ -19,7 +20,7 @@
 #if defined(HAS_DMA)
 #include "hd6844.h"
 #endif
-# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 #include "../and.h"
 #endif
 #include "./fm7_mainmem.h"
@@ -41,7 +42,7 @@ FM7_MAINIO::FM7_MAINIO(VM_TEMPLATE* parent_vm, EMU* parent_emu) : DEVICE(parent_
 		uart[i] = NULL;
 		uart_enabled[i] = false;
 	}
-# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	rs232c_enabled = false;
 	rs232c_dtr = NULL;
 # else
@@ -77,6 +78,9 @@ FM7_MAINIO::FM7_MAINIO(VM_TEMPLATE* parent_vm, EMU* parent_emu) : DEVICE(parent_
 #if defined(CAPABLE_JCOMMCARD)
 	jcommcard = NULL;
 #endif
+	vdp = NULL;
+	intstat_vdp = false;
+
 	// FD00
 	clock_fast = true;
 	lpt_strobe = false;  // bit6
@@ -89,7 +93,7 @@ FM7_MAINIO::FM7_MAINIO(VM_TEMPLATE* parent_vm, EMU* parent_emu) : DEVICE(parent_
 	irqstat_reg0 = 0xff;
 	
 	// FD04
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX) 
 	stat_kanjirom = true;    //  R/W : bit5, '0' = sub, '1' = main. FM-77 Only.
 #elif defined(_FM77_VARIANTS)
@@ -226,6 +230,9 @@ void FM7_MAINIO::reset()
 #elif defined(_FM77AV_VARIANTS)
 	boot_ram = true;
 #endif
+
+	intstat_vdp = false;
+
 	// FD05
 	sub_cancel = false; // bit6 : '1' Cancel req.
 	sub_halt = false; // bit6 : '1' Cancel req.
@@ -242,7 +249,7 @@ void FM7_MAINIO::reset()
 	lpt_type = config.printer_type;
 	reset_printer();
 	
-# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	rs232c_enabled = false;
 # else
 	rs232c_enabled = true;
@@ -297,7 +304,7 @@ void FM7_MAINIO::reset()
 	firq_break_key = (keyboard->read_signal(SIG_FM7KEY_BREAK_KEY) != 0x00000000); // bit1, ON = '0'.
 	intmode_fdc = false;
 	set_sub_attention(false);	
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX) 
 	stat_kanjirom = true;    //  R/W : bit5, '0' = sub, '1' = main. FM-77 Only.
 #elif defined(_FM77_VARIANTS)
@@ -620,6 +627,8 @@ void FM7_MAINIO::do_irq(void)
 # else
 	intstat = intstat | irqstat_fdc;
 #endif
+	intstat = intstat | intstat_vdp;
+
 	nval = (intstat) ? 0xffffffff : 0;
 	write_signals(&irq_bus, nval);
 }
@@ -713,7 +722,7 @@ uint8_t FM7_MAINIO::get_fd04(void)
 void FM7_MAINIO::set_fd04(uint8_t val)
 {
 	// NOOP?
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	call_write_signal(display, SIG_DISPLAY_EXTRA_MODE, val, 0xff);
 	stat_kanjirom = ((val & 0x20) != 0);
 #elif defined(_FM77_VARIANTS)
@@ -797,7 +806,7 @@ void FM7_MAINIO::write_kanjiaddr_hi(uint8_t addr)
 	if(!connect_kanjiroml1) {
 		return;
 	}
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
     defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
 	if(!stat_kanjirom) return;
 #endif	
@@ -816,7 +825,7 @@ void FM7_MAINIO::write_kanjiaddr_lo(uint8_t addr)
 	if(!connect_kanjiroml1) {
 		return;
 	}
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
     defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
 	if(!stat_kanjirom) return;
 #endif	
@@ -834,7 +843,7 @@ uint8_t FM7_MAINIO::read_kanjidata_left(void)
 	if(!connect_kanjiroml1) {
 		return 0xff;
 	}
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
     defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
 	if(!stat_kanjirom) return 0xff;
 #endif	
@@ -856,7 +865,7 @@ uint8_t FM7_MAINIO::read_kanjidata_right(void)
 	if(!connect_kanjiroml1) {
 		return 0xff;
 	}
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
     defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
 	if(!stat_kanjirom) return 0xff;
 #endif	
@@ -1113,7 +1122,12 @@ void FM7_MAINIO::write_signal(int id, uint32_t data, uint32_t mask)
 			reg_fd12 &= ~0x40;
 		}
 		break;
-#endif			
+#endif
+	case FM7_MAINIO_VDP_IRQ:
+		intstat_vdp = val_b;
+		do_irq();
+		break;
+
 	}
 }
 
@@ -1216,7 +1230,7 @@ uint32_t FM7_MAINIO::read_data8(uint32_t addr)
 #if defined(HAS_MMR)
 		if((addr < 0x90) && (addr >= 0x80)) {
 			mmr_segment = mainmem->read_data8(FM7_MAINIO_MMR_SEGMENT);
-# if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || \
+# if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || \
 	defined(_FM77AV20) || defined(_FM77AV20SX) || defined(_FM77AV20EX)
 			mmr_segment &= 0x07;
 # else		   
@@ -1262,7 +1276,7 @@ uint32_t FM7_MAINIO::read_data8(uint32_t addr)
 #if defined(_FM77AV_VARIANTS)
 		case 0x0b:
 			retval = ((config.boot_mode & 3) == 0) ? 0xfe : 0xff;
-#if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			retval &= (uint32_t)(~0x04);
 			if(!rs232c_dcd) retval |= 0x04;
 #endif
@@ -1453,7 +1467,7 @@ uint32_t FM7_MAINIO::read_data8(uint32_t addr)
 			if(mainmem->read_signal(FM7_MAINIO_MMR_ENABLED) != 0)    retval |= 0x80;
 			break;
 #endif
-#if defined(_FM77AV40SX) || defined(_FM77AV40EX)
+#if defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 		case 0x95:
 			retval = 0x77;
 			if(mainmem->read_signal(FM7_MAINIO_FASTMMR_ENABLED) != 0) retval |= 0x08;
@@ -1472,6 +1486,14 @@ uint32_t FM7_MAINIO::read_data8(uint32_t addr)
 		case 0xeb:
 			if(uart_enabled[2]) {
 				if(uart[2] != NULL) retval = uart[2]->read_io8(addr & 1);
+			}
+			break;
+		case 0xf8: // VDP (V9938 / V9958)
+		case 0xf9:
+		case 0xfa:
+		case 0xfb:
+			if (vdp != NULL) {
+				retval = vdp->read_io8(addr & 3);
 			}
 			break;
 		default:
@@ -1493,7 +1515,7 @@ uint32_t FM7_MAINIO::read_data8(uint32_t addr)
 		retval = sub_monitor_type & 0x03;
 		return retval;
 	}  else if(addr == FM7_MAINIO_SUBMONITOR_RAM) {
-#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || \
     defined(_FM77AV20) || defined(_FM77AV20SX) || defined(_FM77AV20EX)
 		retval = ((sub_monitor_type & 0x04) != 0) ? 0xffffffff : 0x00000000;
 #else
@@ -1527,7 +1549,7 @@ void FM7_MAINIO::write_data8(uint32_t addr, uint32_t data)
 #if defined(HAS_MMR)
 		if((addr < 0x90) && (addr >= 0x80)) {
 			mmr_segment = mainmem->read_data8(FM7_MAINIO_MMR_SEGMENT);
-# if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || \
+# if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || \
 	defined(_FM77AV20) || defined(_FM77AV20SX) || defined(_FM77AV20EX)
 			mmr_segment &= 0x07;
 # else		   
@@ -1577,7 +1599,7 @@ void FM7_MAINIO::write_data8(uint32_t addr, uint32_t data)
 		case 0x0a:
 			break;
 		case 0x0c:
-#if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 			if(rs232c_dtr != NULL) {
 				if((data & 0x04) != 0) {
 					rs232c_dtr->write_signal(SIG_AND_BIT_1, 0, 1);
@@ -1802,7 +1824,7 @@ void FM7_MAINIO::write_data8(uint32_t addr, uint32_t data)
 //#endif			
 #if defined(HAS_MMR)
 		case 0x90:
-#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || \
     defined(_FM77AV20) || defined(_FM77AV20SX) || defined(_FM77AV20EX)
 			mmr_segment = data & 7;
 #else
@@ -1823,7 +1845,7 @@ void FM7_MAINIO::write_data8(uint32_t addr, uint32_t data)
 			//}
 			break;
 #endif
-#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || \
     defined(_FM77AV20) || defined(_FM77AV20SX) || defined(_FM77AV20EX)
 		case 0x94:
 			call_write_signal(mainmem, FM7_MAINIO_MMR_EXTENDED, data, 0x80);
@@ -1831,7 +1853,7 @@ void FM7_MAINIO::write_data8(uint32_t addr, uint32_t data)
 			call_write_signal(mainmem, FM7_MAINIO_WINDOW_FAST , data, 0x01);
 
 			break;
-# if defined(_FM77AV40SX) || defined(_FM77AV40EX)
+# if defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 		case 0x95:
 			call_write_signal(mainmem, FM7_MAINIO_FASTMMR_ENABLED, data, 0x08);
 			call_write_signal(mainmem, FM7_MAINIO_EXTROM, data , 0x80);
@@ -1852,6 +1874,14 @@ void FM7_MAINIO::write_data8(uint32_t addr, uint32_t data)
 		case 0xeb:
 			if(uart_enabled[2]) {
 				if(uart[2] != NULL) uart[2]->write_io8(addr & 1, data);
+			}
+			break;
+		case 0xf8: // VDP (V9938 / V9958)
+		case 0xf9:
+		case 0xfa:
+		case 0xfb:
+			if (vdp != NULL) {
+				vdp->write_io8(addr & 3, data);
 			}
 			break;
 		default:
@@ -1993,7 +2023,7 @@ bool FM7_MAINIO::decl_state(FILEIO *state_fio, bool loading)
 #if defined(_FM77_VARIANTS)
 	state_fio->StateValue(stat_fdmode_2hd);
 	state_fio->StateValue(stat_kanjirom);
-#elif defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#elif defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
 	state_fio->StateValue(stat_kanjirom);
 #endif
@@ -2049,7 +2079,7 @@ bool FM7_MAINIO::decl_state(FILEIO *state_fio, bool loading)
 	}		
 	{ // V3
 		state_fio->StateValue(event_fdc_motor);
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)|| \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)|| \
     defined(_FM77AV20) || defined(_FM77AV20SX) || defined(_FM77AV20EX)
 		state_fio->StateArray(fdc_drive_table, sizeof(fdc_drive_table), 1);
 		state_fio->StateValue(fdc_reg_fd1e);
@@ -2099,7 +2129,8 @@ bool FM7_MAINIO::decl_state(FILEIO *state_fio, bool loading)
 	state_fio->StateValue(irqstat_fdc_2hd);
 	state_fio->StateValue(drqstat_fdc_2hd);
 #endif
-	
+	state_fio->StateValue(intstat_vdp);
+
 	if(!decl_state_opn(state_fio, loading)) {
 		return false;
 	}
@@ -2156,3 +2187,6 @@ bool FM7_MAINIO::load_state(FILEIO *state_fio)
 	return mb;
 }
 	  
+void FM7_MAINIO::set_context_vdp(ASV99X8NEO *p) {
+	vdp = p;
+}

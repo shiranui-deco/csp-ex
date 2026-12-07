@@ -14,7 +14,7 @@
 #include "fm7_common.h"
 
 
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 #define __FM7_GVRAM_PAG_SIZE (0x2000 * 24)
 #elif defined(_FM77AV40)
 #define __FM7_GVRAM_PAG_SIZE (0x2000 * 18)
@@ -42,7 +42,7 @@ private:
 	uint16_t bit_trans_table_1[256][8];
 	uint16_t bit_trans_table_2[256][8];
 	uint16_t bit_trans_table_3[256][8];
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	uint16_t bit_trans_table_4[256][8];
 	uint16_t bit_trans_table_5[256][8];
 #endif
@@ -170,14 +170,14 @@ protected:
 #elif defined(_FM77AV_VARIANTS)
 	bool kanjisub;
 	pair32_t kanjiaddr;
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)|| \
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)|| \
      defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
 	bool mode400line;
 	bool mode256k;
 # endif
 	bool mode320;
 	int cgrom_bank;
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)|| \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)|| \
     defined(_FM77AV20) || defined(_FM77AV20SX) || defined(_FM77AV20EX)
 	int vram_bank;
 	bool vram_page;
@@ -185,7 +185,7 @@ protected:
 	uint8_t vram_active_block;
 	uint8_t vram_display_block;
 	
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	uint16_t window_low;
 	uint16_t window_high;
 	uint16_t window_xbegin;
@@ -220,7 +220,7 @@ protected:
 #endif // FM77AV etc...
 #if defined(_FM77AV_VARIANTS)
 	uint8_t io_w_latch[0x40];
-#elif !defined(_FM77AV40EX) && !defined(_FM77AV40SX)
+#elif !defined(_FM77AV40EX) && !defined(_PHOENIXVM8) && !defined(_PHOENIXVM8PLUS) && !defined(_FM77AV40SX)
 	uint8_t io_w_latch[0x10];
 #else
 	uint8_t io_w_latch[0x100];
@@ -239,7 +239,7 @@ protected:
 	uint8_t subrom_bank;
 	uint8_t subrom_bank_using;
 	uint32_t offset_point_bank1;
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	bool monitor_ram;
 	bool ram_protect;
 # endif
@@ -294,7 +294,7 @@ protected:
 	int event_id_l4_cursor_blink;
 #endif
 	
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	uint8_t submem_cgram[0x4000];
 	uint8_t submem_console_av40[0x2000];
 	uint8_t subsys_ram[0x2000];
@@ -340,7 +340,7 @@ protected:
 #if defined(_FM77AV_VARIANTS)	
 	void GETVRAM_4096(int yoff, scrntype_t *p, scrntype_t *px, uint32_t rgbmask, bool window_inv = false, bool scan_line = false);
 #endif
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	void GETVRAM_8_400L(int yoff, scrntype_t *p, bool window_inv = false);
 	void GETVRAM_256k(int yoff, scrntype_t *p, scrntype_t *px, bool scan_line = false);
 #endif   
@@ -370,7 +370,7 @@ protected:
 #if defined(_FM77AV_VARIANTS)
 	void write_hidden_ram(uint32_t addr, uint8_t data);
 #endif
-#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX)
+#if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 	void write_subsys_cgram(uint32_t addr, uint8_t data);
 	void write_subsys_ram(uint32_t addr, uint8_t data);
 #endif
@@ -445,7 +445,7 @@ public:
 		return display_mode;
 	}
 	uint32_t read_io8(uint32_t addr) { // This is only for debug.
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		return io_w_latch[addr & 0xff];
 #elif defined(_FM77AV_VARIANTS) // Really?
 		return io_w_latch[addr & 0x3f];
@@ -457,13 +457,13 @@ public:
 	void reset_screen_update(void);
 	void set_context_kanjiclass1(DEVICE *p)	{
 #if defined(_FM77_VARIANTS) || \
-    defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+    defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
     defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
 		kanjiclass1 = (KANJIROM *)p;
 #endif
 	}
 	void set_context_kanjiclass2(DEVICE *p)	{
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)|| \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)|| \
     defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
 		kanjiclass2 = (KANJIROM *)p;
 		if(p != NULL) kanji_level2 = true;

@@ -115,6 +115,16 @@
 #include "fm7/fm7.h"
 #endif
 
+// MIKAN WORKSHOP PHOENIX VM8
+#ifdef _PHOENIXVM8
+#include "fm7/fm7.h"
+#endif
+
+// MIKAN WORKSHOP PHOENIX VM8+
+#ifdef _PHOENIXVM8PLUS
+#include "fm7/fm7.h"
+#endif
+
 // FUJITSU FM16beta
 #ifdef _FM16BETA
 #include "fm16beta/fm16beta.h"

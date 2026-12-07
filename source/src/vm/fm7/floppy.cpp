@@ -44,7 +44,7 @@ void FM7_MAINIO::reset_fdc(void)
 	//fdc_motor = (fdc->read_signal(SIG_MB8877_MOTOR) != 0);
 	fdc_motor = false;
 	
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	defined(_FM77AV20) || defined(_FM77AV20EX)
 	if(connect_fdc) {
 		fdc_reg_fd1e = 0x80;
@@ -111,7 +111,7 @@ void FM7_MAINIO::set_fdc_track(uint8_t val)
 	// if mode is 2DD and type-of-image = 2D then val >>= 1;
 	
 	fdc_trackreg = val;
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	defined(_FM77AV20) || defined(_FM77AV20EX)
 	uint32_t d;
 	if((fdc_drvsel & 0x40) == 0) {
@@ -186,7 +186,7 @@ uint8_t FM7_MAINIO::get_fdc_motor(void)
 	//fdc_drvsel = fdc->read_signal(SIG_MB8877_READ_DRIVE_REG);
 	drv = fdc_drvsel & 0x03;
 	val = val | (fdc_drvsel & 0x03);
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	defined(_FM77AV20) || defined(_FM77AV20EX)
 	val = val | (fdc_drvsel & 0x40);
 	if((fdc_drvsel & 0x40) != 0) {
@@ -229,7 +229,7 @@ void FM7_MAINIO::set_fdc_fd1d(uint8_t val)
 		f = false;
 	}
 
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	defined(_FM77AV20) || defined(_FM77AV20EX)
 	if((val & 0x40) == 0) {
 		fdc->write_signal(SIG_MB8877_DRIVEREG, fdc_drive_table[val & 0x03], 0x03);
@@ -257,7 +257,7 @@ void FM7_MAINIO::set_fdc_fd1d(uint8_t val)
 
 uint8_t FM7_MAINIO::get_fdc_fd1e(void)
 {
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	defined(_FM77AV20) || defined(_FM77AV20EX)
 	uint8_t val = 0xa0;
 	val |= (fdc_reg_fd1e & 0x5f);
@@ -271,7 +271,7 @@ uint8_t FM7_MAINIO::get_fdc_fd1e(void)
 
 void FM7_MAINIO::set_fdc_fd1e(uint8_t val)
 {
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	defined(_FM77AV20) || defined(_FM77AV20EX)
 	uint8_t drive;
 	if(!connect_fdc) return;
@@ -343,7 +343,7 @@ void FM7_MAINIO::set_fdc_motor(bool flag)
 	uint8_t val;
 	fdc->write_signal(SIG_MB8877_MOTOR, flag ? 0x01 : 0x00, 0x01);
 	val = fdc_drvsel & 0x03;
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	defined(_FM77AV20) || defined(_FM77AV20EX)
 	if((fdc_drvsel & 0x40) == 0) {
 		val = fdc_drive_table[val & 0x03];

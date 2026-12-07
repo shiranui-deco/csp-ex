@@ -187,6 +187,13 @@ BEGIN
             MENUITEM "Cycle Steal",             ID_VM_DIPSWITCH0
             MENUITEM "Extra RAM",               ID_VM_OPTION_SWITCH1
             MENUITEM "1MB FDD",                 ID_VM_OPTION_SWITCH7
+			POPUP "Additional Subsystem"
+			BEGIN
+				MENUITEM "None", ID_AS_CHIP_NONE
+				MENUITEM "V9938(ASV9938)", ID_AS_CHIP_V9938
+				MENUITEM "V9938(ASV99x8NEO)", ID_AS_CHIP_V9938NEO
+				MENUITEM "V9958(ASV99x8NEO)", ID_AS_CHIP_V9958NEO
+			END
         END
         POPUP "Mouse"
         BEGIN
@@ -213,6 +220,15 @@ BEGIN
         POPUP "Display"
         BEGIN
             MENUITEM "Scanline",                ID_VM_MONITOR_SCANLINE
+            MENUITEM SEPARATOR
+			MENUITEM "Display: Dual Window",            ID_AS_DISP_DUAL
+			MENUITEM "Display: FM-7 Only",              ID_AS_DISP_FM7
+            MENUITEM "Display: VDP Only",               ID_AS_DISP_VDP
+            MENUITEM SEPARATOR
+            MENUITEM "Sub Window: Right",            ID_AS_POS_RIGHT
+            MENUITEM "Sub Window: Left",             ID_AS_POS_LEFT
+            MENUITEM "Sub Window: Top",              ID_AS_POS_TOP
+            MENUITEM "Sub Window: Bottom",           ID_AS_POS_BOTTOM
         END
         POPUP "Printer"
         BEGIN

@@ -5,6 +5,7 @@
  *
  */
 
+ // Add ASV99x8 by shiranui.deco at 2026.12.07 
 
 #ifndef _FM7_COMMON_H_
 #define _FM7_COMMON_H_
@@ -258,6 +259,7 @@ enum {
 	FM7_MAINIO_FDC_DRQ_2HD,
 	FM7_MAINIO_FDC_IRQ_2HD,
 	
+	FM7_MAINIO_VDP_IRQ,
 };
 // SUB
 enum {

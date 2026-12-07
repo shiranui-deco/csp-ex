@@ -56,7 +56,7 @@ void HD6844::initialize()
 	#else
 		__FM77AV40 = false;
 	#endif
-	#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+	#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		__FM77AV40EX = true;
 	#else
 		__FM77AV40EX = false;
@@ -65,6 +65,8 @@ void HD6844::initialize()
 	__FM77AV40 = osd->check_feature(_T("_FM77AV40"));	
 	__FM77AV40EX = osd->check_feature(_T("_FM77AV40EX"));	
 	__FM77AV40EX |= osd->check_feature(_T("_FM77AV40SX"));
+	__FM77AV40EX |= osd->check_feature(_T("_PHOENIXVM8"));
+	__FM77AV40EX |= osd->check_feature(_T("_PHOENIXVM8PLUS"));
 #endif
 
 	if(__FM77AV40 || __FM77AV40EX) __USE_MULTIPLE_CHAINING = false;

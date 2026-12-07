@@ -23,9 +23,13 @@ copy bin\x64\Release\fm77av.exe build_vc15\fm7\.
 
 msbuild.exe fm77av40.vcxproj /t:clean;rebuild /p:Configuration=Release;Platform="x64"
 msbuild.exe fm77av40ex.vcxproj /t:clean;rebuild /p:Configuration=Release;Platform="x64"
+msbuild.exe phoenixvm8.vcxproj /t:clean;rebuild /p:Configuration=Release;Platform="x64"
+msbuild.exe phoenixvm8plus.vcxproj /t:clean;rebuild /p:Configuration=Release;Platform="x64"
 mkdir build_vc15\fm77av40
 copy bin\x64\Release\fm77av40.exe build_vc15\fm77av40\.
 copy bin\x64\Release\fm77av40ex.exe build_vc15\fm77av40\.
+copy bin\x64\Release\phoenixvm8.exe build_vc15\phoenixvm8\.
+copy bin\x64\Release\phoenixvm8plus.exe build_vc15\phoenixvm8plus\.
 
 pause
 echo on

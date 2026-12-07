@@ -8,9 +8,12 @@
 */
 
 // Add GDB stub for MC6809 by shiranui.deco at 2026.11.26 
+// Add ASV99x8 by shiranui.deco at 2026.12.07 
 
 #ifndef _FM7_H_
 #define _FM7_H_
+
+#define USE_AVSV99X8NEO
 
 #define USE_TAPE 1
 #define USE_TAPE_PTR
@@ -208,6 +211,40 @@
 #define OPTION_SWITCH     0x0000000c 
 #define MAX_DRIVE  4
 
+#elif defined(_PHOENIXVM8)
+#define DEVICE_NAME		"PHOENIX VM8"
+#define CONFIG_NAME		"phoenixvm8"
+#define _FM77AV_VARIANTS
+#define HAS_2DD_2D
+#define HAS_DMA
+//#define USE_DRIVE_TYPE 2
+#define CAPABLE_DICTROM
+#define HAS_400LINE_AV
+#define CAPABLE_KANJI_CLASS2
+#ifndef FM77_EXRAM_BANKS
+#define FM77_EXRAM_BANKS	12
+#endif
+#define DIPSWITCH_DEFAULT 0x80000001 
+#define OPTION_SWITCH     0x0000000e 
+#define MAX_DRIVE  4
+
+#elif defined(_PHOENIXVM8PLUS)
+#define DEVICE_NAME		"PHOENIX VM8+"
+#define CONFIG_NAME		"phoenixvm8plus"
+#define _FM77AV_VARIANTS
+#define HAS_2DD_2D
+#define HAS_DMA
+//#define USE_DRIVE_TYPE 2
+#define CAPABLE_DICTROM
+#define HAS_400LINE_AV
+#define CAPABLE_KANJI_CLASS2
+#ifndef FM77_EXRAM_BANKS
+#define FM77_EXRAM_BANKS	12
+#endif
+#define DIPSWITCH_DEFAULT 0x80000001 
+#define OPTION_SWITCH     0x0000000e 
+#define MAX_DRIVE  4
+
 #endif
 
 #if defined(_FM8)
@@ -260,14 +297,14 @@
 // TODO: check refresh rate
 //#define FRAMES_PER_SEC		60.0962 /* Related to display.cpp */ 
 #define FRAMES_PER_SEC		59.94 /* Related to display.cpp */ 
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_FM77L4)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_FM77L4) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 #define LINES_PER_FRAME 	400
 #else
 #define LINES_PER_FRAME 	200
 #endif
 
 #if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
-  defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
+  defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 #define CPU_CLOCKS		2016000 /* 2016 */
 #else
 #define CPU_CLOCKS      1798000   /* FM8,7 - 77AV/20? */
@@ -280,7 +317,7 @@
  */
 #define FIXED_FRAMEBUFFER_SIZE
 
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_FM77L4)
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_FM77L4) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 #define SCREEN_WIDTH		640
 #define SCREEN_HEIGHT		400
 #undef SCREEN_FAKE_WIDTH
@@ -302,6 +339,13 @@
 # endif
 
 #endif
+
+ // ★追加: V9938 / V9958 サブ画面サイズ
+#ifdef USE_AVSV99X8NEO
+#define SUB_SCREEN_WIDTH    512
+#define SUB_SCREEN_HEIGHT   424
+#endif
+
 #define WINDOW_HEIGHT_ASPECT 480
 #define HAS_MC6809              
 #define MB8877_MAX_CHIPS	1
@@ -445,7 +489,7 @@ class DISPLAY;
 #if defined(_FM77AV_VARIANTS)
 class MB61VH010;
 #endif
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || \
     defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
 class HD6844;
 #endif
@@ -468,6 +512,10 @@ class OR;
 #ifdef CAPABLE_JCOMMCARD
 class FM7_JCOMMCARD;
 #endif
+
+// ★開発用切り替えマクロ
+#define USE_V9958
+class ASV99X8NEO;
 
 class VM : public VM_TEMPLATE
 {
@@ -511,7 +559,7 @@ protected:
 	BUBBLECASETTE *bubble_casette[USE_BUBBLE];
 #endif
 	I8251 *uart[3];
-# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 	AND *g_rs232c_dtr;
 #endif
 	
@@ -559,6 +607,8 @@ protected:
 #endif
 	bool connect_320kfdc;
 	bool connect_1Mfdc;
+
+	ASV99X8NEO* vdp;
 public:
 	// ----------------------------------------
 	// initialize

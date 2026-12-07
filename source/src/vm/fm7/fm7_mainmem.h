@@ -13,7 +13,7 @@
 #include "../device.h"
 #include "../mc6809.h"
 
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 #define ADDRESS_SPACE 0x100000
 #elif defined(_FM77AV_VARIANTS) || defined(_FM77_VARIANTS)
 #define ADDRESS_SPACE 0x40000
@@ -39,7 +39,7 @@ class FM7_MAINMEM : public DEVICE
 	
 	data_func_table_t data_table[ADDRESS_SPACE / 0x80];
 #if defined(HAS_MMR)
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)	
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)	
 	data_func_table_t mmr_update_table_ext[(0x80 * 0x1000) / 0x80];
 	uint32_t mmr_baseaddr_table_ext[(0x80 * 0x1000) / 0x80];
 # endif
@@ -120,7 +120,7 @@ class FM7_MAINMEM : public DEVICE
 	uint8_t fm7_mainmem_dictrom[0x40000]; // $00000-$3ffff, banked
 	uint8_t fm7_mainmem_learndata[0x2000];
 #  endif
-#  if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) 
+#  if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) 
 	bool diag_load_extrarom;
 	uint8_t fm7_mainmem_extrarom[0x10000]; // $20000-$2bfff, banked
 	int extram_pages;
