@@ -16,6 +16,7 @@
 
 // Fixed IRQ/FIRQ by Mr.Sasaji at 2011.06.17
 #include "./mc6809.h"
+#include "gdb_stub.h"
 #include "./mc6809_consts.h"
 #include "../common.h"
 #include "../config.h"
@@ -219,6 +220,14 @@ void MC6809_BASE::initialize()
 	}
 	waitfactor = 0;
 	waitcount = 0;
+}
+
+void MC6809_BASE::release()
+{
+	if (gdb_stub) {
+		delete gdb_stub;
+		gdb_stub = nullptr;
+	}
 }
 
 void MC6809_BASE::event_frame()

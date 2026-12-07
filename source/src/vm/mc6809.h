@@ -629,6 +629,7 @@ public:
 	// common functions
 	void reset();
 	virtual void initialize();
+	virtual void release();
 	int run(int clock);
 	void write_signal(int id, uint32_t data, uint32_t mask);
 	bool process_state(FILEIO* state_fio, bool loading);
