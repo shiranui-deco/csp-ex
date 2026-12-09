@@ -1,0 +1,10 @@
+copy 7tbasic3.rom ..\..\fm77av\fbasic30.rom
+copy boot_bas.rom ..\..\fm77av\.
+copy boot_dos.rom ..\..\fm77av\.
+copy subsys_c.rom ..\..\fm77av\.
+copy initav1.rom ..\..\fm77av\initiate.rom
+copy subsys_a.rom ..\..\fm77av\.
+copy subsys_b.rom ..\..\fm77av\.
+copy subsyscg.rom ..\..\fm77av\.
+copy kanji.rom ..\..\fm77av\.
+copy kanji2.rom ..\..\fm77av\.

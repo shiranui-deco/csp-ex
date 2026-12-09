@@ -1,0 +1,12 @@
+copy 7tbasic3.rom ..\..\fm77av40ex\fbasic30.rom
+copy boot_bas.rom ..\..\fm77av40ex\.
+copy boot_dos.rom ..\..\fm77av40ex\.
+copy subsys_c.rom ..\..\fm77av40ex\.
+copy initex.rom ..\..\fm77av40ex\initiate.rom
+copy subsys_a.rom ..\..\fm77av40ex\.
+copy subsys_b.rom ..\..\fm77av40ex\.
+copy subsyscg.rom ..\..\fm77av40ex\.
+copy extsub.rom ..\..\fm77av40ex\.
+copy kanji.rom ..\..\fm77av40ex\.
+copy kanji2.rom ..\..\fm77av40ex\.
+copy dicrom.rom ..\..\fm77av40ex\.
