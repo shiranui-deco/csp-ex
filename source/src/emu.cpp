@@ -1498,6 +1498,13 @@ int EMU::get_vm_window_height_aspect()
 	return osd->get_vm_window_height_aspect();
 }
 
+#ifdef USE_DIG_RESOLUTION
+void EMU::get_vm_screen_resolution(int *w, int *h)
+{
+	vm->get_screen_resolution(w, h);
+}
+#endif
+
 #if defined(USE_MINIMUM_RENDERING)
 bool EMU::is_screen_changed()
 {
@@ -1519,6 +1526,18 @@ scrntype_t* EMU::get_screen_buffer(int y)
 {
 	return osd->get_vm_screen_buffer(y);
 }
+
+#ifdef USE_AVSV99X8NEO
+scrntype_t* EMU::get_sub_screen_buffer(int y)
+{
+	return osd->get_vm_sub_screen_buffer(y);
+}
+
+void EMU::update_sub_vdp_window_position(const RECT* parent_rect)
+{
+	osd->update_sub_vdp_window_position(parent_rect);
+}
+#endif
 
 #ifdef USE_SCREEN_FILTER
 void EMU::screen_skip_line(bool skip_line)

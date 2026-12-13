@@ -727,12 +727,28 @@
 #define ID_RECENT_HD8                   45146 // 45146-45153
 #define ID_HD8_MENU_END                 45153
 
+#define ID_AS_MENU_START        45201
+#define ID_AS_CHIP_NONE         45201
+#define ID_AS_CHIP_V9938        45202
+#define ID_AS_CHIP_V9938NEO     45203
+#define ID_AS_CHIP_V9958NEO     45204
+#define ID_AS_DISP_DUAL         45211
+#define ID_AS_DISP_FM7          45212
+#define ID_AS_DISP_VDP          45213
+#define ID_AS_DISP_COMP_FM7     45214 // VDPが下、FM-7が上（デフォルト合成）
+#define ID_AS_DISP_COMP_VDP     45215 // VDPが上、FM-7が下
+#define ID_AS_POS_RIGHT         45221
+#define ID_AS_POS_LEFT          45222
+#define ID_AS_POS_TOP           45223
+#define ID_AS_POS_BOTTOM        45224
+#define ID_AS_MENU_END          45224
+
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        215
-#define _APS_NEXT_COMMAND_VALUE         45154
+#define _APS_NEXT_COMMAND_VALUE         45225
 #define _APS_NEXT_CONTROL_VALUE         1003
 #define _APS_NEXT_SYMED_VALUE           108
 #endif

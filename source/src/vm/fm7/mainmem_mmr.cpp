@@ -32,7 +32,7 @@ int FM7_MAINMEM::window_convert(uint32_t addr, uint32_t *realaddr)
 void FM7_MAINMEM::update_mmr_jumptable(uint32_t pos)
 {
 #if defined(HAS_MMR)
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)	
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)	
 	if(pos >= 0x80) return;
 # else
 	if(pos >= 0x40) return;
@@ -40,7 +40,7 @@ void FM7_MAINMEM::update_mmr_jumptable(uint32_t pos)
 	uint32_t n_pos = pos * (0x1000 / 0x80);
 	uint32_t i;
 	uint8_t  mmr_index = mmr_map_data[pos];
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)	
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)	
 	uint32_t r_pos_ext = mmr_index * (0x1000 / 0x80);
 # endif
 	uint32_t r_pos_nor = (mmr_index & 0x3f) * (0x1000 / 0x80);
@@ -50,7 +50,7 @@ void FM7_MAINMEM::update_mmr_jumptable(uint32_t pos)
 	raddr_nor = ((mmr_index & 0x3f) << 12);
 	
 	for(i = 0; i < (0x1000 / 0x80); i++) {
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)	
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)	
 		mmr_bank_table[n_pos] = mmr_index;
 		mmr_baseaddr_table_ext[i + n_pos] = raddr_ext;
 		if((mmr_index >= 0x40) && !(extram_connected)) {
@@ -104,7 +104,7 @@ void FM7_MAINMEM::update_all_mmr_jumptable(void)
 {
 #if defined(HAS_MMR)
 	uint32_t i;
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)	
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)	
 	for(i = 0; i < 0x80; i++) {
 		update_mmr_jumptable(i);
 	}
@@ -195,7 +195,7 @@ void FM7_MAINMEM::write_segment_3f(uint32_t addr, uint32_t data, bool dmamode)
 uint8_t FM7_MAINMEM::read_with_mmr(uint32_t addr, uint32_t segment, uint32_t dmamode)
 {
 #if defined(HAS_MMR)
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	uint32_t raddr;
 	uint32_t n_pos;
 	if(!mmr_extend) {
@@ -247,7 +247,7 @@ uint8_t FM7_MAINMEM::read_with_mmr(uint32_t addr, uint32_t segment, uint32_t dma
 void FM7_MAINMEM::write_with_mmr(uint32_t addr, uint32_t segment, uint32_t data, uint32_t dmamode)
 {
 #if defined(HAS_MMR)
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	uint32_t n_pos;
 	uint32_t raddr;
 	if(!mmr_extend) {

@@ -24,7 +24,7 @@ FM7_MAINMEM::FM7_MAINMEM(VM_TEMPLATE* parent_vm, EMU* parent_emu) : DEVICE(paren
 #if defined(CAPABLE_DICTROM)
 	kanjiclass1 = NULL;
 #endif	
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)  || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)  || \
     defined(_FM77_VARIANTS)
 	fm7_mainmem_extram = NULL;
 #endif
@@ -64,19 +64,29 @@ void FM7_MAINMEM::reset()
 	bootmode = config.boot_mode & 3;
 #endif
 #if defined(HAS_MMR)
-	if((config.option_switch & FM7_OPTSW_EXTRAM) != 0) {
+# if defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
+	extram_connected = true;
+# else
+	if ((config.option_switch & FM7_OPTSW_EXTRAM) != 0) {
 		extram_connected = true;
-	} else {
+	}
+	else {
 		extram_connected = false;
 	}
+# endif
 #endif
 #if defined(_FM77AV_VARIANTS)
-	if(dictrom_connected) {
+# if defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
+	use_page2_extram = true;
+# else
+	if (dictrom_connected) {
 		use_page2_extram = true;
-	} else {
+	}
+	else {
 		use_page2_extram = ((config.option_switch & FM7_OPTSW_EXTRAM_AV) != 0) ? true : false;
 	}
-#endif   
+# endif
+#endif
 #ifdef HAS_MMR
 	mmr_extend = false;
 	mmr_segment = 0;
@@ -119,7 +129,7 @@ void FM7_MAINMEM::setclock(int mode)
 #endif		
 	} else {
 #if defined(HAS_MMR)
-#  if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#  if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		// Thanks to Ryu Takegami, around DRAM refresh.
 		// DRAM refresh makes halting MAIN MPU per 13.02uS.
 		if(!mmr_fast && !window_fast) { // SLOW
@@ -192,7 +202,7 @@ void FM7_MAINMEM::iowait()
 
 int FM7_MAINMEM::check_extrom(uint32_t raddr, uint32_t *realaddr)
 {
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	if(extrom_bank) { // Extra ROM selected.
 		uint32_t dbank = extcard_bank & 0x3f;
 		if(dbank < 0x20) { // KANJI
@@ -278,7 +288,7 @@ uint32_t FM7_MAINMEM::read_signal(int sigid)
 	case FM7_MAINIO_INITROM_ENABLED:
 		value = (initiator_enabled) ? 0xffffffff: 0x00000000;
 		break;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)	   
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)	   
 	case FM7_MAINIO_EXTROM:
 		value = (extrom_bank) ? 0xffffffff: 0x00000000;
 		break;
@@ -328,7 +338,7 @@ void FM7_MAINMEM::write_signal(int sigid, uint32_t data, uint32_t mask)
 			dictram_enabled = ((data & 0x80) != 0) ? true : false;
 			dictrom_enabled = ((data & 0x40) != 0) ? true : false;
 			break;
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)	   
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)	   
 		case FM7_MAINIO_EXTROM:
 			extrom_bank = flag;
 	   		break;
@@ -604,7 +614,7 @@ bool FM7_MAINMEM::decl_state(FILEIO *state_fio, bool loading)
 	state_fio->StateArray(fm7_mainmem_mmrbank_0, sizeof(fm7_mainmem_mmrbank_0), 1);
 	state_fio->StateArray(fm7_mainmem_mmrbank_2, sizeof(fm7_mainmem_mmrbank_2), 1);
 	
-# if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	state_fio->StateValue(diag_load_extrarom);
 	state_fio->StateArray(fm7_mainmem_extrarom, sizeof(fm7_mainmem_extrarom), 1);
 # endif
@@ -616,7 +626,7 @@ bool FM7_MAINMEM::decl_state(FILEIO *state_fio, bool loading)
 
 #ifdef HAS_MMR
 	state_fio->StateValue(extram_connected);
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	 defined(_FM77_VARIANTS)
 	state_fio->StateValue(extram_pages);
 	state_fio->StateArray(fm7_mainmem_extram, extram_size, 1);
@@ -668,7 +678,7 @@ void FM7_MAINMEM::save_state(FILEIO *state_fio)
 #if defined(HAS_MMR)
 #  if defined(_FM77_VARIANTS)
 	if(extram_pages > 3) extram_pages = 3;
-#  elif defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) 
+#  elif defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) 
 	if(extram_pages > 12) extram_pages = 12;
 #  endif
 #endif
@@ -684,7 +694,7 @@ bool FM7_MAINMEM::load_state(FILEIO *state_fio)
 #if defined(HAS_MMR)
 #  if defined(_FM77_VARIANTS)
 	if(extram_pages > 3) extram_pages = 3;
-#  elif defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) 
+#  elif defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) 
 	if(extram_pages > 12) extram_pages = 12;
 #  endif
 #endif

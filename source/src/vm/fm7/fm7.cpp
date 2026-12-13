@@ -6,7 +6,11 @@
  */
 
 // Add GDB stub for MC6809 by shiranui.deco at 2026.11.26
+// Add ASV99x8 by shiranui.deco at 2026.12.07 
+
 #include <string>
+
+#include "fm7_asv99x8neo.h"
 
 #include "fm7.h"
 #include "../../emu.h"
@@ -121,7 +125,7 @@ VM::VM(EMU* parent_emu): VM_TEMPLATE(parent_emu)
 		g_jsubhalt = NULL;
 	}
 #endif
-# if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_FM77AV20) \
+# if defined(_FM77AV40) || defined(_FM77AV40SX) || defined(_FM77AV40EX) || defined(_FM77AV20) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) \
 	|| defined(_FM77AV20EX) || defined(_FM8)
 	uart[0] = new I8251(this, emu);
 # else
@@ -245,8 +249,10 @@ VM::VM(EMU* parent_emu): VM_TEMPLATE(parent_emu)
 	mainmem = new FM7_MAINMEM(this, emu);
 	display = new DISPLAY(this, emu);
 
+	// 常にラッパーを生成し、内部の VDP チップ有無で装着/未装着を切り替える
+	vdp = new ASV99X8NEO(this, emu);
 
-# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 	g_rs232c_dtr = new AND(this, emu);
 	g_rs232c_dtr->set_mask(SIG_AND_BIT_0);
 	g_rs232c_dtr->set_mask(SIG_AND_BIT_1);
@@ -298,7 +304,7 @@ VM::VM(EMU* parent_emu): VM_TEMPLATE(parent_emu)
 		if(uart[0] != NULL) uart[0]->set_device_name(_T("J.COMM BOARD RS-232C(I8251 SIO)"));
 	}
 # elif defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || \
-	defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_FM8)
+	defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_FM8) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 	if(uart[0] != NULL) uart[0]->set_device_name(_T("RS-232C(I8251 SIO)"));
 # endif
 		
@@ -334,7 +340,7 @@ VM::VM(EMU* parent_emu): VM_TEMPLATE(parent_emu)
 	bubble_casette[1]->set_device_name(_T("BUBBLE CASETTE #1"));
 # endif	
 #endif
-# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 	g_rs232c_dtr->set_device_name(_T("RS232C DTR(AND)"));
 #endif
 #if defined(_FM77L4)
@@ -500,7 +506,7 @@ void VM::connect_bus(void)
 	mainio->set_context_uart(1, uart[1]); /* $FD40- : MODEM */
 	mainio->set_context_uart(2, uart[2]); /* $FDEA- : MIDI */
 
-#if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 	mainio->set_context_rs232c_dtr(g_rs232c_dtr);
 	if(uart[0] != NULL) uart[0]->set_context_dtr(g_rs232c_dtr, SIG_AND_BIT_1, 0xffffffff);
 #endif
@@ -690,7 +696,7 @@ void VM::connect_bus(void)
 		if(fdc != NULL) {
 			for(int i = 0; i < 4; i++) {
 #if defined(_FM77AV20) || defined(_FM77AV20EX) || \
-	defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+	defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
 				fdc->set_drive_type(i, DRIVE_TYPE_2DD);
 #else
 				fdc->set_drive_type(i, DRIVE_TYPE_2D);
@@ -712,8 +718,12 @@ void VM::connect_bus(void)
 			fdc_2HD->set_drive_rpm(i, 300);
 		}
 	}
-#endif	
-}  
+#endif
+	mainio->set_context_vdp(vdp);
+	if (vdp != NULL) {
+		vdp->set_context_intr(mainio, FM7_MAINIO_VDP_IRQ);
+	}
+}
 
 void VM::update_config()
 {
@@ -824,6 +834,9 @@ DEVICE *VM::get_cpu(int index)
 void VM::draw_screen()
 {
 	display->draw_screen();
+	if (vdp != NULL) {
+		vdp->draw_screen(); // ★これだけ追加
+	}
 }
 
 void VM::initialize_sound(int rate, int samples)

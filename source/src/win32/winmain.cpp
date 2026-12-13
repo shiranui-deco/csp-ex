@@ -195,6 +195,45 @@ void update_socket(int ch, WPARAM wParam, LPARAM lParam)
 }
 #endif
 
+#ifdef USE_AVSV99X8NEO
+// 実機制約の判定ヘルパー
+static bool is_asv_comp_fm7_allowed()
+{
+#if defined(_PHOENIXVM8PLUS)
+	return true;
+#elif defined(_FM77AV_VARIANTS)
+	int w = 640, h = 200;
+	if (emu != NULL) {
+		emu->get_vm_screen_resolution(&w, &h);
+	}
+	return (config.asv99x8neo_chip_type == CONFIG_VDP_CHIP_V9938_ASV9938 && h == 200);
+#else
+	return false;
+#endif
+}
+
+static bool is_asv_comp_vdp_allowed()
+{
+#if defined(_PHOENIXVM8PLUS)
+	return true;
+#else
+	return false;
+#endif
+}
+
+static void enforce_asv_disp_mode_constraints(HWND hWnd)
+{
+	if (config.asv99x8neo_disp_mode == 3 && !is_asv_comp_fm7_allowed()) {
+		config.asv99x8neo_disp_mode = 0; // デュアル表示へ戻す
+		PostMessage(hWnd, WM_RESIZE, 0L, 0L);
+	}
+	else if (config.asv99x8neo_disp_mode == 4 && !is_asv_comp_vdp_allowed()) {
+		config.asv99x8neo_disp_mode = 0; // デュアル表示へ戻す
+		PostMessage(hWnd, WM_RESIZE, 0L, 0L);
+	}
+}
+#endif
+
 // ----------------------------------------------------------------------------
 // window main
 // ----------------------------------------------------------------------------
@@ -531,6 +570,18 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
 			emu->reload_bitmap();
 		}
 #endif
+#ifdef USE_AVSV99X8NEO
+		if (emu) {
+			emu->update_sub_vdp_window_position();
+		}
+#endif
+		break;
+	case WM_MOVE:
+#ifdef USE_AVSV99X8NEO
+		if (emu && !now_fullscreen) {
+			emu->update_sub_vdp_window_position();
+		}
+#endif
 		break;
 	case WM_KILLFOCUS:
 		if(emu) {
@@ -573,6 +624,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
 		if(emu) {
 			emu->suspend();
 		}
+#ifdef USE_AVSV99X8NEO
+		if (!now_fullscreen) {
+			emu->update_sub_vdp_window_position((const RECT*)lParam);
+		}
+#endif
 		break;
 	case WM_KEYDOWN:
 		if(emu) {
@@ -1542,6 +1598,53 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
 			}
 			break;
 #endif
+#ifdef USE_AVSV99X8NEO
+		case ID_AS_CHIP_NONE:
+		case ID_AS_CHIP_V9938:
+		case ID_AS_CHIP_V9938NEO:
+		case ID_AS_CHIP_V9958NEO:
+			config.asv99x8neo_chip_type = LOWORD(wParam) - ID_AS_CHIP_NONE;
+			if (emu) {
+				emu->lock_vm();
+				emu->update_config();
+				emu->unlock_vm();
+			}
+			enforce_asv_disp_mode_constraints(hWnd);
+			PostMessage(hWnd, WM_RESIZE, 0L, 0L);
+		break;
+		case ID_AS_DISP_DUAL:
+		case ID_AS_DISP_FM7:
+		case ID_AS_DISP_VDP:
+			config.asv99x8neo_disp_mode = LOWORD(wParam) - ID_AS_DISP_DUAL;
+			PostMessage(hWnd, WM_RESIZE, 0L, 0L);
+			break;
+		case ID_AS_DISP_COMP_FM7:
+			if (is_asv_comp_fm7_allowed()) {
+				config.asv99x8neo_disp_mode = 3;
+				PostMessage(hWnd, WM_RESIZE, 0L, 0L);
+			}
+			break;
+		case ID_AS_DISP_COMP_VDP:
+			if (is_asv_comp_vdp_allowed()) {
+				config.asv99x8neo_disp_mode = 4;
+				PostMessage(hWnd, WM_RESIZE, 0L, 0L);
+			}
+			break;
+		case ID_AS_POS_RIGHT:
+		case ID_AS_POS_LEFT:
+		case ID_AS_POS_TOP:
+		case ID_AS_POS_BOTTOM:
+			config.asv99x8neo_sub_pos = LOWORD(wParam) - ID_AS_POS_RIGHT;
+			if (emu) {
+				if (now_fullscreen) {
+					emu->set_host_window_size(-1, -1, false);
+				}
+				else {
+					emu->update_sub_vdp_window_position();
+				}
+			}
+			break;
+#endif
 		}
 		break;
 	}
@@ -1988,6 +2091,36 @@ void update_vm_serial_menu(HMENU hMenu)
 {
 	if(config.serial_type >= 0 && config.serial_type < USE_SERIAL_TYPE) {
 		CheckMenuRadioItem(hMenu, ID_VM_SERIAL_TYPE0, ID_VM_SERIAL_TYPE0 + USE_SERIAL_TYPE - 1, ID_VM_SERIAL_TYPE0 + config.serial_type, MF_BYCOMMAND);
+	}
+}
+#endif
+
+#ifdef USE_AVSV99X8NEO
+void update_asv99x8neo_menu(HMENU hMenu)
+{
+	if (config.asv99x8neo_disp_mode == CONFIG_VDP_DISP_COMP_FM7 && !is_asv_comp_fm7_allowed()) {
+		config.asv99x8neo_disp_mode = CONFIG_VDP_DISP_DUAL;
+	}
+	if (config.asv99x8neo_disp_mode == CONFIG_VDP_DISP_COMP_VDP && !is_asv_comp_vdp_allowed()) {
+		config.asv99x8neo_disp_mode = CONFIG_VDP_DISP_DUAL;
+	}
+
+	CheckMenuRadioItem(hMenu, ID_AS_CHIP_NONE, ID_AS_CHIP_V9958NEO,
+		ID_AS_CHIP_NONE + config.asv99x8neo_chip_type, MF_BYCOMMAND);
+	CheckMenuRadioItem(hMenu, ID_AS_DISP_DUAL, ID_AS_DISP_COMP_VDP,
+		ID_AS_DISP_DUAL + config.asv99x8neo_disp_mode, MF_BYCOMMAND);
+	CheckMenuRadioItem(hMenu, ID_AS_POS_RIGHT, ID_AS_POS_BOTTOM,
+		ID_AS_POS_RIGHT + config.asv99x8neo_sub_pos, MF_BYCOMMAND);
+
+	bool enabled = (config.asv99x8neo_chip_type != CONFIG_VDP_CHIP_NONE);
+	UINT base_state = enabled ? MF_ENABLED : MF_GRAYED;
+	for (UINT id = ID_AS_DISP_DUAL; id <= ID_AS_MENU_END; id++) {
+		EnableMenuItem(hMenu, id, base_state);
+	}
+
+	if (enabled) {
+		EnableMenuItem(hMenu, ID_AS_DISP_COMP_FM7, is_asv_comp_fm7_allowed() ? MF_ENABLED : MF_GRAYED);
+		EnableMenuItem(hMenu, ID_AS_DISP_COMP_VDP, is_asv_comp_vdp_allowed() ? MF_ENABLED : MF_GRAYED);
 	}
 }
 #endif
@@ -2472,6 +2605,7 @@ void update_popup_menu(HWND hWnd, HMENU hMenu)
 	}
 #endif
 #endif
+
 	else if(id >= ID_HOST_MENU_START && id <= ID_HOST_MENU_END) {
 		update_host_menu(hMenu);
 	}
@@ -2535,6 +2669,9 @@ void update_popup_menu(HWND hWnd, HMENU hMenu)
 #endif
 #ifdef USE_SERIAL_TYPE
 	update_vm_serial_menu(hMenu);
+#endif
+#ifdef USE_AVSV99X8NEO
+	update_asv99x8neo_menu(hMenu);
 #endif
 	DrawMenuBar(hWnd);
 }

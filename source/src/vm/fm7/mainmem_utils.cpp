@@ -62,7 +62,7 @@ void FM7_MAINMEM::initialize(void)
 	i = FM7_MAINMEM_VECTOR;
 	memset(fm7_mainmem_bootrom_vector, 0x00, 0x1e);
 	
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
     defined(_FM77_VARIANTS)
 	extram_pages = FM77_EXRAM_BANKS;
 #if defined(_FM77_VARIANTS)
@@ -358,7 +358,9 @@ void FM7_MAINMEM::initialize(void)
    
 	i = FM7_MAINMEM_BIOSWORK;
 	memset(fm7_mainmem_bioswork, 0x00, 0x80 * sizeof(uint8_t));
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS)
+	config.option_switch = config.option_switch | (FM7_OPTSW_EXTRAM | FM7_OPTSW_EXTRAM_AV | FM7_OPTSW_DICTROM_AV);
+#elif defined(_FM77AV40EX) || defined(_FM77AV40SX)
 	config.option_switch = config.option_switch | FM7_OPTSW_DICTROM_AV;
 #endif
 #if defined(CAPABLE_DICTROM)
@@ -385,7 +387,7 @@ void FM7_MAINMEM::initialize(void)
 #endif
 	
  	i = FM7_MAINMEM_77AV40_EXTRAROM;
-#if defined(_FM77AV40EX) || defined(_FM77AV40SX)
+#if defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	diag_load_extrarom = false;
 	memset(fm7_mainmem_extrarom, 0xff, sizeof(fm7_mainmem_extrarom));
 	if(read_bios(_T(ROM_FM77AV40EX_EXTSUB), fm7_mainmem_extrarom, 0xc000) == 0xc000) diag_load_extrarom = true;
@@ -398,7 +400,7 @@ void FM7_MAINMEM::initialize(void)
 
 void FM7_MAINMEM::release()
 {
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
  	 defined(_FM77_VARIANTS)
 	if(fm7_mainmem_extram != NULL) free(fm7_mainmem_extram);
 #endif  
@@ -484,10 +486,10 @@ void FM7_MAINMEM::init_data_table(void)
 		data_table[paddr].write_data = &fm7_mainmem_mmrbank_2[addr & 0xffff];
 	}
 # endif
-# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	int pages = extram_pages;
-	if((pages > 0) && (pages < 12) && (fm7_mainmem_extram != NULL)) {
-		for(addr = 0x40000; addr < (0x40000 + extram_pages * 0x10000) ; addr += 0x80) {
+	if ((pages > 0) && (pages <= 12) && (fm7_mainmem_extram != NULL)) {
+		for (addr = 0x40000; addr < (0x40000 + extram_pages * 0x10000); addr += 0x80) {
 			paddr = addr >> 7;
 			data_table[paddr].read_data  = &fm7_mainmem_extram[addr - 0x40000];
 			data_table[paddr].write_data = &fm7_mainmem_extram[addr - 0x40000];

@@ -143,6 +143,21 @@ void initialize_config()
 		config.joy_to_key_buttons[1] = -('X');
 	#endif
 	
+		// ASV99x8 NEO
+#if defined(USE_SHARED_DLL) || defined(USE_AVSV99X8NEO)
+#if defined(_PHOENIXVM8PLUS)
+		config.asv99x8neo_chip_type = CONFIG_VDP_CHIP_V9958;    // デフォルト: V99x8NEO(V9958) (CONFIG_VDP_CHIP_V9958)
+		config.asv99x8neo_disp_mode = CONFIG_VDP_DISP_COMP_VDP;	// デフォルト: 合成(VDP優先) (CONFIG_VDP_DISP_COMP_VDP)
+#elif defined(_PHOENIXVM8)
+		config.asv99x8neo_chip_type = CONFIG_VDP_CHIP_V9958;    // デフォルト: V99x8NEO(V9958) (CONFIG_VDP_CHIP_V9958)
+		config.asv99x8neo_disp_mode = CONFIG_VDP_DISP_DUAL;		// デフォルト: デュアル (CONFIG_VDP_DISP_DUAL)
+#else
+		config.asv99x8neo_chip_type = CONFIG_VDP_CHIP_NONE;     // デフォルト: なし (CONFIG_VDP_CHIP_NONE)
+		config.asv99x8neo_disp_mode = CONFIG_VDP_DISP_DUAL;		// デフォルト: デュアル (CONFIG_VDP_DISP_DUAL)
+#endif
+		config.asv99x8neo_sub_pos = CONFIG_VDP_POS_RIGHT;       // デフォルト: 右側 (CONFIG_VDP_POS_RIGHT)
+#endif
+
 	// win32
 	#ifdef _WIN32
 		#ifndef ONE_BOARD_MICRO_COMPUTER
@@ -388,7 +403,14 @@ void load_config(const _TCHAR* config_path)
 			config.general_param[i] = MyGetPrivateProfileInt(_T("Misc"), create_string(_T("GeneralParam%d"), i + 1), config.general_param[i], config_path);
 		}
 	#endif
-	
+
+		// ASV99x8 NEO
+#if defined(USE_SHARED_DLL) || defined(USE_AVSV99X8NEO)
+		config.asv99x8neo_chip_type = MyGetPrivateProfileInt(_T("ASV99x8NEO"), _T("ChipType"), config.asv99x8neo_chip_type, config_path);
+		config.asv99x8neo_disp_mode = MyGetPrivateProfileInt(_T("ASV99x8NEO"), _T("DispMode"), config.asv99x8neo_disp_mode, config_path);
+		config.asv99x8neo_sub_pos = MyGetPrivateProfileInt(_T("ASV99x8NEO"), _T("SubWindowPos"), config.asv99x8neo_sub_pos, config_path);
+#endif
+
 	// win32
 	#ifdef _WIN32
 		config.use_telnet = MyGetPrivateProfileBool(_T("Win32"), _T("UseTelnet"), config.use_telnet, config_path);
@@ -618,7 +640,14 @@ void save_config(const _TCHAR* config_path)
 			MyWritePrivateProfileInt(_T("Misc"), create_string(_T("GeneralParam%d"), i + 1), config.general_param[i], config_path);
 		}
 	#endif
-	
+
+		// ASV99x8 NEO
+#if defined(USE_SHARED_DLL) || defined(USE_AVSV99X8NEO)
+		MyWritePrivateProfileInt(_T("ASV99x8NEO"), _T("ChipType"), config.asv99x8neo_chip_type, config_path);
+		MyWritePrivateProfileInt(_T("ASV99x8NEO"), _T("DispMode"), config.asv99x8neo_disp_mode, config_path);
+		MyWritePrivateProfileInt(_T("ASV99x8NEO"), _T("SubWindowPos"), config.asv99x8neo_sub_pos, config_path);
+#endif
+
 	// win32
 	#ifdef _WIN32
 		MyWritePrivateProfileBool(_T("Win32"), _T("UseTelnet"), config.use_telnet, config_path);

@@ -38,6 +38,7 @@ class KANJIROM;
 #if defined(CAPABLE_JCOMMCARD)
 class FM7_JCOMMCARD;
 #endif
+class ASV99X8NEO;
 
 class FM7_MAINIO : public DEVICE {
  protected:
@@ -109,7 +110,7 @@ class FM7_MAINIO : public DEVICE {
 	bool irqreq_keyboard;
 
 	/* FD04 : R */
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX) || \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX) || \
 	defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX) 
 	bool stat_kanjirom;    //  R/W : bit5, '0' = sub, '1' = main. FM-77 Only.
 	bool stat_400linemode; // R/W : bit3, '0' = 400line, '1' = 200line.
@@ -212,7 +213,7 @@ class FM7_MAINIO : public DEVICE {
 	/* FD1D : R/W */
 	bool fdc_motor; // bit7 : '1' = ON, '0' = OFF
 	uint8_t fdc_drvsel; // bit 1-0
-#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_FM77AV40SX)|| \
+#if defined(_FM77AV40) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)|| \
     defined(_FM77AV20) || defined(_FM77AV20EX) || defined(_FM77AV20SX)
 	//bool fdc_2dd;
 	// FD1E
@@ -270,6 +271,10 @@ class FM7_MAINIO : public DEVICE {
 	bool intstat_dma;
 	uint8_t dma_addr;
 #endif	
+
+	ASV99X8NEO *vdp;
+	bool intstat_vdp;
+
 	void set_clockmode(uint8_t flags);
 	uint8_t get_clockmode(void);
 	void set_cmt_motor(uint8_t flag);
@@ -424,7 +429,7 @@ class FM7_MAINIO : public DEVICE {
 	JOYSTICK* joystick;
 	
 	I8251 *uart[3];
-# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 	AND   *rs232c_dtr;
 #endif
 	bool uart_enabled[3];
@@ -670,7 +675,7 @@ public:
 		}
 	}
 	void set_context_rs232c_dtr(AND *p) {
-# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_FM77AV40SX)
+# if defined(_FM77AV20) || defined(_FM77AV40) || defined(_FM77AV20EX) || defined(_FM77AV40EX) || defined(_PHOENIXVM8) || defined(_PHOENIXVM8PLUS) || defined(_FM77AV40SX)
 		rs232c_dtr = p;
 # endif
 	}
@@ -679,5 +684,6 @@ public:
 		dmac = p;
 	}
 #endif
+	void set_context_vdp(ASV99X8NEO *p);
 };
 #endif

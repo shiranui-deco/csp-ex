@@ -287,11 +287,19 @@ public:
 	int get_vm_window_height();
 	int get_vm_window_width_aspect();
 	int get_vm_window_height_aspect();
+#ifdef USE_DIG_RESOLUTION
+	void get_vm_screen_resolution(int *w, int *h);
+#endif
 #if defined(USE_MINIMUM_RENDERING)
 	bool is_screen_changed();
 #endif
 	int draw_screen();
 	scrntype_t* get_screen_buffer(int y);
+#ifdef USE_AVSV99X8NEO
+	scrntype_t* get_sub_screen_buffer(int y); // 増設サブシステムカードNEO(ASV99x8NEO)
+	void update_sub_vdp_window_position(const RECT* parent_rect = NULL);
+#endif
+
 #ifdef USE_SCREEN_FILTER
 	void screen_skip_line(bool skip_line);
 #endif

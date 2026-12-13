@@ -1,0 +1,31 @@
+﻿以下のプロジェクトの続きから開発を進めたいです。これまでの経緯・構成・現在の到達点を把握した上で、次のステップをサポートしてください。
+
+---
+## 1. プロジェクト概要と目的
+- **プロジェクト名:** `pnx-csp-pe`（FM不死鳥計画 / Phoenix Omni Lab の一環）
+- **ベース:** 武田俊也氏による **Common Source Code Project (CSP)**（GPL-2.0-or-later）
+- **目標:** CSPの仮想マシンコア（`vm/`）をWin32依存から切り離し、単一コードベースでWindows/Linux（LVGL + SDL2）およびESP-IDF（ESP32-P4/C6）のマルチプラットフォーム対応ポータブルエンジンを構築する。
+- **ターゲット機種:** 富士通 FM-7シリーズ（将来的にMSX/MSX2、X1/X1turboも視野）
+
+## 2. リポジトリ構成とGit運用ルール
+- **個人リポジトリ（`shiranui-deco/csp-ex`）:** 本家CSPアーカイブミラー（`baseline`）およびUTF-8統一・FM-7ビルドバッチ追加済みの `main`。
+- **サークルリポジトリ（`mikan-workshop/pnx-csp-pe`）:** マルチプラットフォーム版フォーク。Conventional Commitsを採用し、共通ツールの改善は `csp-ex` へPRで還元。
+
+## 3. 現在完了している作業（到達点）
+1. 両リポジトリの同期およびコミット作成者名の統一完了。
+2. 日英併記 `README.md` および `docs/GIT_WORKFLOW.md` の整備完了。
+3. `tools/` 配下のスクリプトにより、FM-7系6機種のビルド必須ファイル一覧（`fm7_files.json`）の抽出と、不要ファイル削除によるリポジトリのスリム化完了。
+4. スリム化後も `source/vc++2017/build15_efm7_x64.bat` で全6機種のWindowsビルドが正常に完了することを確認済み。
+
+## 4. 現在のディレクトリ構造（`pnx-csp-pe`）
+- `source/src/`: 共通コア（`common.cpp`, `config.cpp`, `debugger.cpp`, `emu.cpp`, `fifo.cpp`, `fileio.cpp` 等）
+- `source/src/vm/`: 汎用デバイス群および `fm7/`, `fmgen/`
+- `source/src/win32/`: 現行のWin32依存OSD層
+- `tools/` および `docs/GIT_WORKFLOW.md`
+
+## 5. 次に進めたいタスク
+マルチプラットフォーム移植に向け、以下のいずれかから進めたいと考えています。
+1. **`source/src/` 内の Win32 API 依存箇所を自動スキャンして洗い出す Python スクリプトの作成**
+2. **Windows / Linux（LVGL + SDL2）と ESP-IDF の双方で共通 `vm/` をコンパイルできるディレクトリ構成と `CMakeLists.txt` の雛形設計**
+
+詳細な全コードや設計背景については、参照元のリポジトリおよびこれまでの経緯をご確認ください。
