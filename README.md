@@ -8,8 +8,8 @@ This project serves as an experimental environment for the implementation of the
 - **`main` branch:** Development branch with UTF-8 (with BOM) encoding standardization, bug fixes, and VM core improvements.
 
 ## Release Binaries & Notes
-- **Target Machines:** **FM-7 / FM77AV / FM77AV40EX** (only machines verified on real hardware are included; please build from source for other targets).
-- **ROM Images:** Due to copyright protection and operational stability, ROM images are not included. Please place ROM files dumped from your own real hardware in the same directory as each executable.
+- **Target Machines:** **FM-7 / FM77AV / FM77AV40EX / PhoenixVM8 / PhoenixVM8+** (plus Additional Subsystem Card support: ASV9938, ASV99x8NEO V9938/V9958).
+- **ROM Images:** Compatible ROMs (**[7032AltROMs](https://github.com/7032JP/7032AltROMs)**) are bundled in the release binaries for convenience. Full compatibility is not guaranteed; if you encounter issues, please replace them with original ROM files dumped from your own real hardware.
 
 ## Requirements
 - Windows 10 / 11 (Built with Visual Studio 2017; the Microsoft Visual C++ 2015–2022 Redistributable may be required depending on your environment).
@@ -19,6 +19,7 @@ This project serves as an experimental environment for the implementation of the
 
 ## Credits & License
 - Original source code: **Common Source Code Project** by TAKEDA, toshiya (https://takeda-toshiya.my.coocan.jp/)
+- Compatible ROMs (bundled in release binaries): **[7032AltROMs](https://github.com/7032JP/7032AltROMs)** by 7032JP — Licensed under the **MIT License**.
 - Licensed under the **GNU General Public License v2.0 or later (GPL-2.0-or-later)** in accordance with the original project.
 
 ---
@@ -33,8 +34,8 @@ TAKEDA, toshiya氏による **Common Source Code Project (CSP)** をベースと
 - **`main` ブランチ:** ソースコードの UTF-8（BOM付き）統一、バグ修正、および仮想マシン（VM）コアの改善を行う開発ブランチ。
 
 ## 同梱内容・注意事項 (Included Binaries & Notes)
-* **対象機種 (Target Machines)**: **FM-7 / FM77AV / FM77AV40EX**（実機にて動作確認済みの機種のみ収録しています。他機種が必要な場合はソースからビルドしてください）
-* **ROMイメージについて**: 著作権保護および動作安定性のため、ROMイメージは同梱されていません。ご自身の実機から吸い出したROMファイルを各実行ファイルと同じフォルダに配置してご利用ください。
+* **対象機種 (Target Machines)**: **FM-7 / FM77AV / FM77AV40EX / PhoenixVM8 / PhoenixVM8+**（増設サブシステムカード ASV9938、ASV99x8NEO V9938/V9958 対応）
+* **ROMイメージについて**: 利便性のため互換ROM（7032AltROMs）をリリースバイナリに同梱しています。すべての動作を保証するものではないため、不具合がある場合は実機から吸い出したオリジナルROMに差し替えてご利用ください。
 
 ## 動作要件 (Requirements)
 * Windows 10 / 11（Visual Studio 2017 でビルドしているため、環境によっては「Microsoft Visual C++ 2015–2022 再頒布可能パッケージ」が必要になる場合があります）
@@ -44,4 +45,5 @@ TAKEDA, toshiya氏による **Common Source Code Project (CSP)** をベースと
 
 ## クレジット・ライセンス
 - オリジナルソースコード: **Common Source Code Project** by TAKEDA, toshiya (https://takeda-toshiya.my.coocan.jp/)
-- 本リポジトリはオリジナルプロジェクトに準拠し、**GNU General Public License v2.0 or later (GPL-2.0-or-later)** のもとで公開されています。
+- 互換ROM（バイナリ同梱）: 7032JP氏による 7032AltROMs（MIT License に基づき同梱）
+- ライセンス: オリジナルに準拠し、**GNU General Public License v2.0 or later (GPL-2.0-or-later)** のもとで公開されています。
